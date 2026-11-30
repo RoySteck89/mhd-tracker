@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mhd-scanner-v3';
+const CACHE_NAME = 'mhd-tracker-dev-cache-v1';
 const ASSETS_TO_CACHE = [
   './index.html',
   './css/designs.css',
@@ -16,17 +16,12 @@ const ASSETS_TO_CACHE = [
   './js/pull-to-refresh.js'
 ];
 
-// Installation & Caching
+// Installation & Sofortige Übernahme
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
-    })
-  );
   self.skipWaiting();
 });
 
-// Aktivierung (Alten Cache aufräumen)
+// Aktivierung & Alten Cache-Müll aufräumen
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keyList) => {
@@ -42,11 +37,20 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch (Netzwerk-Anfragen abfangen)
+// NETWORK-FIRST STRATEGIE:
+// 1. Immer versuchen, die frischesten Dateien aus dem Netz zu laden.
+// 2. Wenn kein Internet da ist (offline), automatisch die gecachten Dateien nutzen.
 self.addEventListener('fetch', (event) => {
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      return cachedResponse || fetch(event.request);
-    })
+    fetch(event.request)
+      .then((networkResponse) => {
+        return caches.open(CACHE_NAME).then((cache) => {
+          cache.put(event.request, networkResponse.clone());
+          return networkResponse;
+        });
+      })
+      .catch(() => {
+        return caches.match(event.request);
+      })
   );
 });
