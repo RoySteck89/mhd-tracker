@@ -517,3 +517,5 @@ document.addEventListener('DOMContentLoaded', () => {
         aktiveFilialArtikelLaden();
     }
 });
+// ENDE
+
