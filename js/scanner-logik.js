@@ -368,6 +368,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const lizenz = JSON.parse(sessionStorage.getItem('kik_app_lizenz'));
             const filialeId = lizenz.filiale_id || 'Zentrale';
+			const personalnummer = lizenz.personalnummer || ''; // <--- Personalnummer holen
 
             const { data: doppelteEintraege, error: pruefFehler } = await window.supabaseVerbindung.client
                 .from('mhd_eintraege')
@@ -390,14 +391,15 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const { error: mhdFehler } = await window.supabaseVerbindung.client
-                .from('mhd_eintraege')
-                .insert([{
-                    artikel_id: artikelId,
-                    barcode: barcode,
-                    mhd_datum: mhdDatum,
-                    status: 'aktiv',
-                    filiale_id: filialeId
-                }]);
+				.from('mhd_eintraege')
+				.insert([{
+					artikel_id: artikelId,
+					barcode: barcode,
+					mhd_datum: mhdDatum,
+					status: 'aktiv',
+					filiale_id: filialeId,
+					personalnummer: personalnummer // <--- Hier mitspeichern
+				}]);
 
             if (mhdFehler) throw mhdFehler;
 
