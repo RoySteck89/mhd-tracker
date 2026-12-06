@@ -1047,7 +1047,6 @@
                                 <div style="flex: 1;">
                                     <div style="font-weight: 600; color: var(--text-main); margin-bottom: 4px;">${artikel.artikelname}</div>
                                     <div style="display: flex; align-items: center; gap: 10px;">
-                                        <span style="font-size: 0.75rem; color: var(--text-muted);">Barcode: <span class="mono">${artikel.barcode}</span></span>
                                         <select class="cmd-kategorie-dropdown" data-id="${artikel.id}" style="font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; background: ${kategorieBadgeFarbe}; color: ${kategorieTextFarbe}; font-weight: 600; border: 1px solid var(--border-color); cursor: pointer;" onclick="event.stopPropagation()">
                                             <option value="Süßigkeiten" ${artikel.kategorie === 'Süßigkeiten' ? 'selected' : ''}>🍫 Süßigkeiten</option>
                                             <option value="Getränke" ${artikel.kategorie === 'Getränke' ? 'selected' : ''}>🥤 Getränke</option>
@@ -1065,7 +1064,6 @@
 
                     behaelter.appendChild(card);
 
-                    // Dropdown Event-Listener für Kategorie-Änderung
                     const dropdown = card.querySelector('.cmd-kategorie-dropdown');
                     if (dropdown) {
                         dropdown.addEventListener('change', async (e) => {

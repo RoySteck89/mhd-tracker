@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MODERNES & COOLERES MITARBEITER-PROFIL & MONATS-STATISTIKEN
+   MODERNES MITARBEITER-PROFIL & MONATS-STATISTIKEN (OHNE SCAN-BEGRIFFE)
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const reinerName = (benutzer.name || 'Benutzer').replace(/\s*\([^)]*\)/g, '').trim();
 
         let statistiken = {
-            scansMonat: 0,
+            erfassungenMonat: 0,
             reduzierungen: 0,
             zielstatusErfasst: 0,
             monatName: new Date().toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })
@@ -28,7 +28,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (window.supabaseVerbindung && window.supabaseVerbindung.client) {
             try {
-                // Abfrage gezielt nach der Personalnummer des angemeldeten Nutzers filtern
                 let query = window.supabaseVerbindung.client
                     .from('mhd_eintraege')
                     .select('*');
@@ -40,7 +39,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const { data: eintraege, error } = await query;
 
                 if (!error && eintraege) {
-                    statistiken.scansMonat = eintraege.length;
+                    statistiken.erfassungenMonat = eintraege.length;
                     statistiken.reduzierungen = eintraege.filter(e => e.status === 'reduziert').length;
                     statistiken.zielstatusErfasst = eintraege.filter(e => e.status === 'verkauft' || e.status === 'entsorgt').length;
                 }
@@ -49,14 +48,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         }
 
-        // Berechne ein kleines "Level" basierend auf den eigenen Scans
-        let levelTitel = 'Scanner-Einsteiger 🥉';
-        let fortschrittProzent = Math.min((statistiken.scansMonat / 50) * 100, 100);
-        if (statistiken.scansMonat >= 20) {
+        let levelTitel = 'Erfasser-Einsteiger 🥉';
+        let fortschrittProzent = Math.min((statistiken.erfassungenMonat / 50) * 100, 100);
+        if (statistiken.erfassungenMonat >= 20) {
             levelTitel = 'MHD-Profi 🥈';
-            fortschrittProzent = Math.min(((statistiken.scansMonat - 20) / 50) * 100, 100);
+            fortschrittProzent = Math.min(((statistiken.erfassungenMonat - 20) / 50) * 100, 100);
         }
-        if (statistiken.scansMonat >= 50) {
+        if (statistiken.erfassungenMonat >= 50) {
             levelTitel = 'Master-Checker 🥇';
             fortschrittProzent = 100;
         }
@@ -77,11 +75,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                     
                     <div style="font-size: 0.8rem; opacity: 0.85; font-weight: 500;">Erfolgsbilanz – ${statistiken.monatName}</div>
 
-                    <!-- Level-Anzeige & Fortschritt -->
+                    <!-- Rang & Fortschritt -->
                     <div style="margin-top: 16px; background: rgba(0,0,0,0.15); padding: 10px 14px; border-radius: 10px; text-align: left;">
                         <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600; margin-bottom: 6px;">
                             <span>Rang: ${levelTitel}</span>
-                            <span>${statistiken.scansMonat} Scans</span>
+                            <span>${statistiken.erfassungenMonat} Erfassungen</span>
                         </div>
                         <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.2); border-radius: 3px; overflow: hidden;">
                             <div style="width: ${fortschrittProzent}%; height: 100%; background: #34D399; border-radius: 3px; transition: width 0.5s ease;"></div>
@@ -89,11 +87,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </div>
                 </div>
 
-                <!-- STATISTIK-GRID (MODERNE KACHELN) -->
+                <!-- STATISTIK-GRID -->
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                     <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.02); transition: transform 0.2s;">
-                        <div style="font-size: 1.8rem; font-weight: 800; color: #0F766E; margin-bottom: 2px;">${statistiken.scansMonat}</div>
-                        <div style="font-size: 0.78rem; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px;">Meine Scans</div>
+                        <div style="font-size: 1.8rem; font-weight: 800; color: #0F766E; margin-bottom: 2px;">${statistiken.erfassungenMonat}</div>
+                        <div style="font-size: 0.78rem; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px;">Meine Erfassungen</div>
                     </div>
                     <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
                         <div style="font-size: 1.8rem; font-weight: 800; color: #059669; margin-bottom: 2px;">${statistiken.reduzierungen}</div>
@@ -112,7 +110,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </p>
                 </div>
 
-                <!-- SYSTEM- & GERÄTE-INFO -->
+                <!-- GERÄTE- & BERECHTIGUNGSINFO -->
                 <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
                     <div style="padding: 14px 18px; background: #F8FAFC; border-bottom: 1px solid #E2E8F0; font-size: 0.82rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.5px;">
                         Geräte- & Berechtigungsinfo

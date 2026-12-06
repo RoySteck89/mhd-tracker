@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LIZENZ- & AKTIVIERUNGSLOGIK (ANBINDUNG AN DEN KEY-MANAGER)
+   LIZENZ- & AKTIVIERUNGSLOGIK (INKL. TAGESZEIT-BEGRÜSSUNG)
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -88,7 +88,6 @@ document.addEventListener('DOMContentLoaded', () => {
         btnZuLogin.addEventListener('click', () => zeigeAuthSchritt(schrittLogin));
     }
 
-    // SCHNELL-LOGIN PER PERSONALNUMMER & PIN
     if (btnLoginAbsenden) {
         btnLoginAbsenden.addEventListener('click', async () => {
             const persnrInput = document.getElementById('login-persnr');
@@ -169,7 +168,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // AKTIVIERUNG ÜBER DEN KEY-MANAGER PRÜFEN
     if (btnAktivieren) {
         btnAktivieren.addEventListener('click', async () => {
             const schluesselCode = eingabeSchluessel ? eingabeSchluessel.value.trim() : '';
@@ -430,7 +428,7 @@ document.addEventListener('DOMContentLoaded', () => {
             benutzerAnzeige.innerHTML = `👑 <strong>${lizenz.name}</strong> (${lizenz.rolle})`;
         }
 
-        // TAGESZEITABHÄNGIGE BEGRÜSSUNG AKTUALISIEREN
+        // Tageszeitabhängige Begrüßung aktualisieren
         const begruessungsText = document.getElementById('begruessungs-text');
         const begruessungsEmoji = document.getElementById('begruessungs-emoji');
         if (begruessungsText && lizenz.name) {

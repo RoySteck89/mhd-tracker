@@ -101,7 +101,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Bei Klick außerhalb die Vorschlagsbox schließen
         document.addEventListener('click', (e) => {
             if (vorschlagBox && !artikelNameInput.contains(e.target) && !vorschlagBox.contains(e.target)) {
                 vorschlagBox.style.display = 'none';
@@ -202,7 +201,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ARTIKEL IN DATENBANK PRÜFEN / ANLEGEN & MHD SPEICHERN
     async function datenInSupabaseSpeichern(artikelName, mhdDatum) {
         if (!istAngemeldet()) return;
         if (!window.supabaseVerbindung || !window.supabaseVerbindung.client) {
@@ -215,7 +213,6 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             let artikelId;
 
-            // Prüfen, ob der Artikelname bereits in der Datenbank existiert (Case-Insensitive)
             let { data: vorhandenerArtikel, error: suchFehler } = await window.supabaseVerbindung.client
                 .from('artikel')
                 .select('*')
@@ -227,7 +224,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (vorhandenerArtikel && vorhandenerArtikel.length > 0) {
                 artikelId = vorhandenerArtikel[0].id;
             } else {
-                // Artikel existiert noch nicht -> Neu anlegen
                 const { data: neuerArtikel, error: insertFehler } = await window.supabaseVerbindung.client
                     .from('artikel')
                     .insert([{ 
@@ -254,7 +250,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const filialeId = lizenz.filiale_id || 'Zentrale';
             const personalnummer = lizenz.personalnummer || '';
 
-            // Prüfen, ob genau dieser Artikel mit diesem MHD in dieser Filiale schon aktiv ist
             const { data: doppelteEintraege, error: pruefFehler } = await window.supabaseVerbindung.client
                 .from('mhd_eintraege')
                 .select('*')
@@ -403,4 +398,3 @@ document.addEventListener('DOMContentLoaded', () => {
         aktiveFilialArtikelLaden();
     }
 });
-// ENDE

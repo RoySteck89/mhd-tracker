@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mhd-tracker-dev-cache-v1';
+const CACHE_NAME = 'mhd-tracker-dev-cache-v2';
 const ASSETS_TO_CACHE = [
   './index.html',
   './css/designs.css',
@@ -13,7 +13,7 @@ const ASSETS_TO_CACHE = [
   './js/admin-dashboard.js',
   './js/bezirksleitung-dashboard.js',
   './js/globale-modals.js',
-  './js/pull-to-refresh.js'
+  './js/theme-switcher.js'
 ];
 
 // Installation & Sofortige Übernahme
