@@ -381,8 +381,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 if (temporaererLizenzSpeicher) {
-                    // WICHTIG: Generiert einen brandneuen, eindeutigen Schlüssel-Code für den Account,
-                    // damit der Filial-Aushang-Key nicht doppelt eingefügt wird und der Fehler verschwindet.
                     const neuerPersönlicherCode = window.keyManager.generiereSicherenKey();
 
                     const { error } = await window.supabaseVerbindung.client
@@ -430,6 +428,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (benutzerAnzeige) {
             benutzerAnzeige.innerHTML = `👑 <strong>${lizenz.name}</strong> (${lizenz.rolle})`;
+        }
+
+        // TAGESZEITABHÄNGIGE BEGRÜSSUNG AKTUALISIEREN
+        const begruessungsText = document.getElementById('begruessungs-text');
+        const begruessungsEmoji = document.getElementById('begruessungs-emoji');
+        if (begruessungsText && lizenz.name) {
+            const stunde = new Date().getHours();
+            let gruessung = 'Guten Abend';
+            let emoji = '🌙';
+
+            if (stunde >= 5 && stunde < 11) {
+                gruessung = 'Guten Morgen';
+                emoji = '☀️';
+            } else if (stunde >= 11 && stunde < 14) {
+                gruessung = 'Mahlzeit';
+                emoji = '🍽️';
+            } else if (stunde >= 14 && stunde < 18) {
+                gruessung = 'Schönen Nachmittag';
+                emoji = '☕';
+            }
+
+            begruessungsText.textContent = `${gruessung}, ${lizenz.name}!`;
+            if (begruessungsEmoji) {
+                begruessungsEmoji.textContent = emoji;
+            }
         }
 
         if (ansichtAktivierung) {

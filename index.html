@@ -62,59 +62,50 @@
             <!-- ANSICHT 1: Startseite / Tagesgeschäft & Zentralen -->
             <section id="ansicht-startseite" class="app-ansicht aktiv">
 
-                <!-- BEREICH FÜR MITARBEITER (2-Schritt Scanner & MHD-Erfassung) -->
+                <!-- BEREICH FÜR MITARBEITER (Name-First MHD-Erfassung) -->
                 <div id="bereich-mitarbeiter-scanner" class="app-bereich">
-                    <div class="karten-bereich">
-                        <button type="button" id="schaltflaeche-scannen" class="schaltflaeche-primaer">
-                            <span>📷</span> BARCODE SCANNEN
-                        </button>
-                    </div>
                     
+                    <!-- NEU: Tageszeitabhängiges Begrüßungs-Banner -->
+                    <div id="begruessungs-banner" style="background: linear-gradient(135deg, #0F766E 0%, #115E59 100%); color: white; padding: 16px; border-radius: 12px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2); display: flex; align-items: center; justify-content: space-between;">
+                        <div>
+                            <div id="begruessungs-text" style="font-size: 1.15rem; font-weight: 700; margin-bottom: 2px;">Hallo!</div>
+                            <div style="font-size: 0.85rem; color: #99F6E4; font-weight: 500;">Bereit für die Frische- & MHD-Kontrolle?</div>
+                        </div>
+                        <span style="font-size: 2rem;" id="begruessungs-emoji">👋</span>
+                    </div>
+
                     <div id="mhd-erfassungs-bereich" class="erfassungs-karte" role="presentation">
                         <div class="bereichs-titel">Neuen MHD-Eintrag erfassen</div>
         
-                        <!-- SCHRITT 1: Barcode scannen/eintippen & gegen Datenbank prüfen -->
+                        <!-- SCHRITT 1: Artikelname mit Live-Suche -->
                         <div class="formular-gruppe">
-							<label for="eingabe-barcode">1. Barcode / EAN</label>
-							<input type="search" id="eingabe-barcode" name="ean_code_feld" placeholder="Barcode scannen oder eintippen..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" inputmode="numeric">
-						</div>
+                            <label for="eingabe-artikelname">1. Artikelname</label>
+                            <input type="search" id="eingabe-artikelname" name="produkt_titel_feld" placeholder="Artikelbezeichnung eingeben..." autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" data-lpignore="true" data-1p-ignore="true">
+                        </div>
 
-                        <button type="button" id="schaltflaeche-barcode-pruefen" class="schaltflaeche-primaer" style="background: #0284C7; margin-bottom: 12px;">
-                            🔍 Barcode prüfen / Weiter
-                        </button>
+                        <!-- SCHRITT 2: MHD Eingabe -->
+                        <div class="formular-gruppe">
+                            <label for="eingabe-mhd">2. Mindesthaltbarkeitsdatum (MHD)</label>
+                            <input type="search" id="eingabe-mhd" name="datum_mhd_feld" placeholder="TT.MM.JJ (z.B. 07.05.27)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" inputmode="numeric" maxlength="8">
+                        </div>
 
-                        <!-- Status-Meldung nach Barcode-Prüfung -->
-                        <div id="barcode-pruef-status" class="ausblenden" style="padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; margin-bottom: 14px;"></div>
+                        <!-- SCHRITT 3: Kategorie -->
+                        <div class="formular-gruppe">
+                            <label for="eingabe-kategorie">3. Warengruppe / Kategorie</label>
+                            <select id="eingabe-kategorie" autocomplete="off">
+                                <option value="Süßigkeiten">🍫 Süßigkeiten</option>
+                                <option value="Getränke">🥤 Getränke</option>
+                                <option value="Tierfutter">🐾 Tierfutter</option>
+                            </select>
+                        </div>
 
-                        <!-- SCHRITT 2: Artikeldetails & MHD (Wird erst nach Barcode-Prüfung eingeblendet) -->
-                        <div id="schritt-2-artikel-details" class="ausblenden">
-                            <div class="formular-gruppe">
-                                <label for="eingabe-artikelname">2. Artikelname</label>
-                                <input type="search" id="eingabe-artikelname" name="produkt_titel_feld" placeholder="Artikelbezeichnung eingeben..." autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" data-lpignore="true" data-1p-ignore="true">
-                            </div>
-
-                            <div class="formular-gruppe">
-                                <label for="eingabe-mhd">3. Mindesthaltbarkeitsdatum (MHD)</label>
-                                <input type="search" id="eingabe-mhd" name="datum_mhd_feld" placeholder="TT.MM.JJ (z.B. 07.05.27)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" inputmode="numeric" maxlength="8">
-                            </div>
-
-                            <div class="formular-gruppe">
-                                <label for="eingabe-kategorie">4. Warengruppe / Kategorie</label>
-                                <select id="eingabe-kategorie" autocomplete="off">
-                                    <option value="Süßigkeiten">🍫 Süßigkeiten</option>
-                                    <option value="Getränke">🥤 Getränke</option>
-                                    <option value="Tierfutter">🐾 Tierfutter</option>
-                                </select>
-                            </div>
-
-                            <div style="display: flex; gap: 8px;">
-                                <button type="button" id="schaltflaeche-erfassung-reset" class="schaltflaeche-grau" style="flex: 1;">
-                                    🔄 Neu
-                                </button>
-                                <button type="button" id="schaltflaeche-mhd-speichern" class="schaltflaeche-primaer" style="flex: 2;">
-                                    💾 MHD Speichern
-                                </button>
-                            </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button type="button" id="schaltflaeche-erfassung-reset" class="schaltflaeche-grau" style="flex: 1;">
+                                🔄 Neu
+                            </button>
+                            <button type="button" id="schaltflaeche-mhd-speichern" class="schaltflaeche-primaer" style="flex: 2;">
+                                💾 MHD Speichern
+                            </button>
                         </div>
                     </div>
 
@@ -449,4 +440,5 @@
         }
     </script>
 </body>
+</html>
 </html>
