@@ -26,8 +26,10 @@ document.addEventListener('DOMContentLoaded', () => {
         navSchaltflaechen.forEach(btn => {
             if (btn.getAttribute('data-ziel') === zielAnsichtId) {
                 btn.classList.add('aktiv');
+                btn.setAttribute('aria-current', 'page');
             } else {
                 btn.classList.remove('aktiv');
+                btn.removeAttribute('aria-current');
             }
         });
 
@@ -45,6 +47,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (speichereZustand) {
             sessionStorage.setItem('kik_aktive_ansicht', zielAnsichtId);
+        }
+
+        if (typeof window.glitzerEffektAktualisieren === 'function') {
+            requestAnimationFrame(() => {
+                window.glitzerEffektAktualisieren();
+            });
         }
     }
 

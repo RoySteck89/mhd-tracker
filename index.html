@@ -67,12 +67,12 @@
                 <div id="bereich-mitarbeiter-scanner" class="app-bereich">
 
                     <!-- Tageszeitabhängiges Begrüßungs-Banner -->
-                    <div id="begruessungs-banner" style="background: linear-gradient(135deg, #0F766E 0%, #115E59 100%); color: white; padding: 16px; border-radius: 12px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2); display: flex; align-items: center; justify-content: space-between;">
+                    <div id="begruessungs-banner" class="begruessungs-banner">
                         <div>
-                            <div id="begruessungs-text" style="font-size: 1.15rem; font-weight: 700; margin-bottom: 2px;">Hallo!</div>
-                            <div style="font-size: 0.85rem; color: #99F6E4; font-weight: 500;">Bereit für die Frische- & MHD-Kontrolle?</div>
+                            <div id="begruessungs-text" class="begruessungs-titel">Hallo!</div>
+                            <div class="begruessungs-untertitel">Bereit für die Frische- & MHD-Kontrolle?</div>
                         </div>
-                        <span style="font-size: 2rem;" id="begruessungs-emoji">👋</span>
+                        <span class="begruessungs-emoji" id="begruessungs-emoji">👋</span>
                     </div>
 
                     <div id="mhd-erfassungs-bereich" class="erfassungs-karte" role="presentation">
@@ -207,16 +207,27 @@
                     <div style="font-weight: 700; font-size: 1rem; margin-bottom: 8px;">🎨 App-Farbschema & Palette wählen</div>
                     <select id="thema-auswahl" style="cursor: pointer;">
                         <option value="tuerkis">🌿 Modernes Türkis</option>
+                        <option value="tuerkis-glitzer">✨🌿 Modernes Türkis + Glitzer</option>
                         <option value="pastellblau">💧 Sanftes Pastellblau</option>
+                        <option value="pastellblau-glitzer">✨💧 Sanftes Pastellblau + Glitzer</option>
                         <option value="pastellrot">🍓 Modernes Pastellrot</option>
+                        <option value="pastellrot-glitzer">✨🍓 Modernes Pastellrot + Glitzer</option>
                         <option value="mintgruen">🍃 Frisches Mintgrün</option>
+                        <option value="mintgruen-glitzer">✨🍃 Frisches Mintgrün + Glitzer</option>
                         <option value="lavendel">🔮 Sanftes Lavendel</option>
+                        <option value="lavendel-glitzer">✨🔮 Sanftes Lavendel + Glitzer</option>
                         <option value="pfirsich">🍑 Warmes Pastellpfirsich</option>
+                        <option value="pfirsich-glitzer">✨🍑 Warmes Pastellpfirsich + Glitzer</option>
                         <option value="vanille">🍯 Sanftes Vanille / Gold</option>
+                        <option value="vanille-glitzer">✨🍯 Sanftes Vanille / Gold + Glitzer</option>
                         <option value="rose">🌸 Zartes Rosé / Beere</option>
+                        <option value="rose-glitzer">✨🌸 Zartes Rosé / Beere + Glitzer</option>
                         <option value="kik">🔴 KiK Klassik</option>
+                        <option value="kik-glitzer">✨🔴 KiK Klassik + Glitzer</option>
                         <option value="standard">🔵 Standard</option>
+                        <option value="standard-glitzer">✨🔵 Standard + Glitzer</option>
                         <option value="dark">🌙 Dunkel</option>
+                        <option value="dark-glitzer">✨🌙 Dunkel + Glitzer</option>
                     </select>
                 </div>
             </section>
@@ -440,6 +451,7 @@
     <script src="js/admin-dashboard.js"></script>
     <script src="js/bezirksleitung-dashboard.js"></script>
     <script src="js/theme-switcher.js"></script>
+    <script src="js/glitzer-effekt.js"></script>
 
     <script>
         if ('serviceWorker' in navigator) {

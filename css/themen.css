@@ -1,5 +1,5 @@
 /* ==========================================================================
-   THEMEN & FARBPALETTEN (Zentrale Datei für alle Farbschemata)
+   THEMEN & FARBPALETTEN (Zentrale Datei für alle Farbschemata & Glitzer)
    Neue Themen einfach als [data-theme="name"] { ... } hinzufügen.
    ========================================================================== */
 
@@ -49,64 +49,73 @@
     --thema-header-schatten: 0 4px 12px rgba(13, 148, 136, 0.2);
 }
 
-/* --- FARBPALETTEN --- */
-[data-theme="tuerkis"] {
+/* --- BASIS-FARBPALETTEN --- */
+[data-theme="tuerkis"],
+[data-theme="tuerkis-glitzer"] {
     --thema-primaer: #0D9488;
     --thema-primaer-hover: #0F766E;
     --thema-header-bg: #0F766E;
     --thema-header-border: #0F766E;
 }
 
-[data-theme="pastellblau"] {
+[data-theme="pastellblau"],
+[data-theme="pastellblau-glitzer"] {
     --thema-primaer: #3B82F6;
     --thema-primaer-hover: #2563EB;
     --thema-header-bg: #2563EB;
     --thema-header-border: #2563EB;
 }
 
-[data-theme="pastellrot"] {
+[data-theme="pastellrot"],
+[data-theme="pastellrot-glitzer"] {
     --thema-primaer: #E11D48;
     --thema-primaer-hover: #BE123C;
     --thema-header-bg: #BE123C;
     --thema-header-border: #BE123C;
 }
 
-[data-theme="mintgruen"] {
+[data-theme="mintgruen"],
+[data-theme="mintgruen-glitzer"] {
     --thema-primaer: #10B981;
     --thema-primaer-hover: #059669;
     --thema-header-bg: #059669;
     --thema-header-border: #059669;
 }
 
-[data-theme="lavendel"] {
+[data-theme="lavendel"],
+[data-theme="lavendel-glitzer"] {
     --thema-primaer: #8B5CF6;
     --thema-primaer-hover: #7C3AED;
     --thema-header-bg: #7C3AED;
     --thema-header-border: #7C3AED;
 }
 
-[data-theme="pfirsich"] {
+[data-theme="pfirsich"],
+[data-theme="pfirsich-glitzer"] {
     --thema-primaer: #F97316;
     --thema-primaer-hover: #EA580C;
     --thema-header-bg: #EA580C;
     --thema-header-border: #EA580C;
 }
 
-[data-theme="vanille"] {
+[data-theme="vanille"],
+[data-theme="vanille-glitzer"] {
     --thema-primaer: #D97706;
     --thema-primaer-hover: #B45309;
     --thema-header-bg: #B45309;
     --thema-header-border: #B45309;
 }
 
-[data-theme="rose"] {
+[data-theme="rose"],
+[data-theme="rose-glitzer"] {
     --thema-primaer: #EC4899;
     --thema-primaer-hover: #DB2777;
     --thema-header-bg: #DB2777;
     --thema-header-border: #DB2777;
 }
 
-[data-theme="kik"] {
+[data-theme="kik"],
+[data-theme="kik-glitzer"] {
     --thema-primaer: #CC0000;
     --thema-primaer-hover: #990000;
     --thema-header-bg: #CC0000;
@@ -119,7 +128,8 @@
     --thema-profil-rolle-text: #1E293B;
 }
 
-[data-theme="standard"] {
+[data-theme="standard"],
+[data-theme="standard-glitzer"] {
     --thema-primaer: #003366;
     --thema-primaer-hover: #004080;
     --thema-header-bg: #003366;
@@ -129,7 +139,8 @@
     --thema-profil-rolle-text: #1E293B;
 }
 
-[data-theme="dark"] {
+[data-theme="dark"],
+[data-theme="dark-glitzer"] {
     --thema-primaer: #38BDF8;
     --thema-primaer-hover: #0284C7;
     --thema-header-bg: #18181B;
@@ -142,7 +153,7 @@
     --thema-text-gedaempft: #94A3B8;
     --thema-karte-bg: #1E1E24;
     --thema-karte-border: #2D2D38;
-    --thema-karte-schatten: 0 4px 16px rgba(0, 0, 0, 0.3);
+    --thema-karte-schatten: 0 4px 16px rgba(0, 0, 0, 0.35);
     --thema-input-bg: #121216;
     --thema-input-focus-bg: #18181F;
     --thema-input-border: #3F3F46;
@@ -165,6 +176,41 @@
     --thema-header-schatten: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
+/* --- GLITZER-OVERLAY REGELN --- */
+.glitzer-overlay-canvas {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+    border-radius: inherit;
+}
+
+[data-theme$="-glitzer"] .glitzer-overlay-canvas,
+[data-theme="glitzer"] .glitzer-overlay-canvas {
+    display: block;
+}
+
+[data-theme$="-glitzer"] .app-header,
+[data-theme$="-glitzer"] .begruessungs-banner,
+[data-theme$="-glitzer"] .erfassungs-karte,
+[data-theme$="-glitzer"] .karten-bereich,
+[data-theme$="-glitzer"] .auth-karte,
+[data-theme$="-glitzer"] .profil-kopfkarte,
+[data-theme$="-glitzer"] .profil-stat-box,
+[data-theme$="-glitzer"] .profil-info-liste,
+[data-theme$="-glitzer"] .profil-karte-dynamisch,
+[data-theme$="-glitzer"] .admin-statistik-karte,
+[data-theme$="-glitzer"] .schaltflaeche-primaer,
+[data-theme$="-glitzer"] .schaltflaeche-gruen,
+[data-theme$="-glitzer"] .btn-profil-gefahr,
+[data-theme$="-glitzer"] .view-switcher,
+[data-theme$="-glitzer"] .nav-schaltflaeche {
+    position: relative;
+}
+
 /* --- ANWENDUNG DER THEMA-VARIABLEN --- */
 body {
     background-color: var(--thema-body-bg);
@@ -178,7 +224,7 @@ body {
 }
 
 .app-header {
-    background-color: var(--thema-header-bg);
+    background: var(--thema-header-bg);
     color: var(--thema-header-text);
     border-bottom: 1px solid var(--thema-header-border);
     box-shadow: var(--thema-header-schatten);
@@ -209,6 +255,35 @@ body {
     color: var(--thema-text);
 }
 
+.begruessungs-banner {
+    background: linear-gradient(135deg, var(--thema-header-bg, var(--thema-primaer-hover)) 0%, var(--thema-primaer) 100%);
+    color: var(--thema-header-text);
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    box-shadow: var(--thema-header-schatten);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.begruessungs-titel {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 2px;
+    color: var(--thema-header-text);
+}
+
+.begruessungs-untertitel {
+    font-size: 0.85rem;
+    color: color-mix(in srgb, var(--thema-header-text) 82%, transparent);
+    font-weight: 500;
+}
+
+.begruessungs-emoji {
+    font-size: 2rem;
+}
+
 #fuss-navigation {
     background-color: var(--thema-nav-bg);
     border-top: 1px solid var(--thema-nav-border);
@@ -231,12 +306,120 @@ body {
 .karten-hintergrund,
 .profil-stat-box,
 .profil-info-liste,
+.profil-karte-dynamisch,
 .admin-schnell-liste > div,
 .artikel-karte-wrapper {
     background-color: var(--thema-karte-bg);
     color: var(--thema-text);
     border: 1px solid var(--thema-karte-border);
     box-shadow: var(--thema-karte-schatten);
+}
+
+.profil-kopfkarte {
+    background: var(--thema-profil-kopf-bg);
+    color: var(--thema-profil-kopf-text);
+    border: none;
+    box-shadow: var(--thema-container-schatten);
+}
+
+.profil-avatar-dynamisch {
+    background: rgba(255, 255, 255, 0.16);
+    border: 2px solid rgba(255, 255, 255, 0.35);
+}
+
+.profil-rolle-badge {
+    background: var(--thema-profil-rolle-bg);
+    color: var(--thema-profil-rolle-text);
+}
+
+.profil-bilanz-titel {
+    font-size: 0.92rem;
+    opacity: 0.92;
+}
+
+.profil-rang-box {
+    width: 100%;
+    margin-top: 6px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.profil-rang-zeile {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.profil-rang-balken-bg {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.25);
+    overflow: hidden;
+}
+
+.profil-rang-balken-fuellung {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--thema-switcher-bg);
+}
+
+.profil-ablauf-karte {
+    padding: 16px 18px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.profil-ablauf-kopf {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.profil-ablauf-titel {
+    font-weight: 700;
+    font-size: 0.98rem;
+}
+
+.profil-ablauf-badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: color-mix(in srgb, var(--thema-primaer) 14%, transparent);
+    color: var(--thema-primaer);
+}
+
+.profil-ablauf-text {
+    font-size: 0.84rem;
+    color: var(--thema-text-gedaempft);
+}
+
+.profil-info-kopf {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--thema-text-gedaempft);
+    margin-bottom: 4px;
+}
+
+.profil-wert-akzent {
+    color: var(--thema-primaer);
+    font-weight: 700;
+}
+
+.profil-wert-mono {
+    font-family: monospace;
+    font-size: 0.82rem;
 }
 
 .admin-statistik-karte {
@@ -246,23 +429,12 @@ body {
     box-shadow: var(--thema-button-schatten);
 }
 
-.profil-kopfkarte {
-    background: var(--thema-profil-kopf-bg);
-    color: var(--thema-profil-kopf-text);
-    box-shadow: var(--thema-container-schatten);
-}
-
-.profil-rolle-badge {
-    background: var(--thema-profil-rolle-bg);
-    color: var(--thema-profil-rolle-text);
-}
-
 .profil-stat-wert {
     color: var(--thema-primaer);
 }
 
 .profil-stat-wert.gruen {
-    color: var(--thema-gruen-bg);
+    color: var(--thema-primaer-hover);
 }
 
 .profil-stat-label,
@@ -336,4 +508,38 @@ button:not(.nav-schaltflaeche):not(.admin-subtab-btn):hover,
 
 .btn-profil-gefahr:hover {
     background-color: var(--thema-gefahr-hover);
+}
+
+/* --- UNTERE LEISTE (TOUCH-OPTIMIERT FÜR ALLE THEMEN & *-GLITZER) --- */
+#fuss-navigation {
+    background-color: var(--thema-nav-bg);
+    border-top: 1px solid var(--thema-nav-border);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.nav-schaltflaeche {
+    color: var(--thema-nav-text);
+    background: transparent;
+    box-shadow: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.nav-schaltflaeche.aktiv,
+.nav-schaltflaeche:active,
+.nav-schaltflaeche[aria-current="page"] {
+    color: var(--thema-primaer);
+    font-weight: 700;
+}
+
+[data-theme="dark"] .nav-schaltflaeche.aktiv,
+[data-theme="dark"] .nav-schaltflaeche:active,
+[data-theme="dark-glitzer"] .nav-schaltflaeche.aktiv,
+[data-theme="dark-glitzer"] .nav-schaltflaeche:active {
+    color: var(--thema-nav-aktiv);
+}
+
+.nav-schaltflaeche.aktiv .nav-symbol,
+.nav-schaltflaeche:active .nav-symbol {
+    transform: scale(1.08);
 }

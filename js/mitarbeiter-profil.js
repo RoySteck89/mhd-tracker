@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div style="display: flex; flex-direction: column; gap: 16px; padding: 4px 0 24px 0;">
                 
                 <!-- KOPFKARTE MIT MODERNEM GRADIENT & GLOW -->
-                <div style="background: linear-gradient(135deg, #0F766E 0%, #115E59 100%); border-radius: 16px; padding: 24px 20px; color: white; text-align: center; box-shadow: 0 10px 25px rgba(15, 118, 110, 0.25); position: relative; overflow: hidden;">
+                <div class="profil-kopfkarte" style="background: linear-gradient(135deg, var(--thema-header-bg, var(--thema-primaer-hover)) 0%, var(--thema-primaer) 100%); border-radius: 16px; padding: 24px 20px; color: var(--thema-profil-kopf-text, #FFFFFF); text-align: center; box-shadow: var(--thema-container-schatten, 0 10px 25px rgba(15, 118, 110, 0.25)); position: relative; overflow: hidden;">
                     <div style="position: absolute; top: -30px; right: -30px; width: 100px; height: 100px; background: rgba(255,255,255,0.08); border-radius: 50%; pointer-events: none;"></div>
                     
                     <div style="width: 72px; height: 72px; background: rgba(255,255,255,0.15); backdrop-filter: blur(8px); border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 12px auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
@@ -101,55 +101,55 @@ document.addEventListener('DOMContentLoaded', async () => {
                             <span>${statistiken.erfassungenMonat} Erfassungen</span>
                         </div>
                         <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.2); border-radius: 3px; overflow: hidden;">
-                            <div style="width: ${fortschrittProzent}%; height: 100%; background: #34D399; border-radius: 3px; transition: width 0.5s ease;"></div>
+                            <div style="width: ${fortschrittProzent}%; height: 100%; background: var(--thema-switcher-bg, #34D399); border-radius: 3px; transition: width 0.5s ease;"></div>
                         </div>
                     </div>
                 </div>
 
                 <!-- STATISTIK-GRID -->
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-                    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.02); transition: transform 0.2s;">
-                        <div style="font-size: 1.8rem; font-weight: 800; color: #0F766E; margin-bottom: 2px;">${statistiken.erfassungenMonat}</div>
-                        <div style="font-size: 0.78rem; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px;">Meine Erfassungen</div>
+                    <div class="profil-stat-box" style="background: var(--thema-karte-bg, #FFFFFF); border: 1px solid var(--thema-karte-border, #E2E8F0); border-radius: 14px; padding: 18px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.02); transition: transform 0.2s;">
+                        <div style="font-size: 1.8rem; font-weight: 800; color: var(--thema-primaer, #0F766E); margin-bottom: 2px;">${statistiken.erfassungenMonat}</div>
+                        <div style="font-size: 0.78rem; font-weight: 600; color: var(--thema-text-gedaempft, #64748B); text-transform: uppercase; letter-spacing: 0.5px;">Meine Erfassungen</div>
                     </div>
-                    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
-                        <div style="font-size: 1.8rem; font-weight: 800; color: #059669; margin-bottom: 2px;">${statistiken.reduzierungen}</div>
-                        <div style="font-size: 0.78rem; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px;">Reduziert ✓</div>
+                    <div class="profil-stat-box" style="background: var(--thema-karte-bg, #FFFFFF); border: 1px solid var(--thema-karte-border, #E2E8F0); border-radius: 14px; padding: 18px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                        <div style="font-size: 1.8rem; font-weight: 800; color: var(--thema-primaer-hover, #059669); margin-bottom: 2px;">${statistiken.reduzierungen}</div>
+                        <div style="font-size: 0.78rem; font-weight: 600; color: var(--thema-text-gedaempft, #64748B); text-transform: uppercase; letter-spacing: 0.5px;">Reduziert ✓</div>
                     </div>
                 </div>
 
                 <!-- ABLAUFTAG-PFLEGE KARTE -->
-                <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                <div class="karten-bereich" style="background: var(--thema-karte-bg, #FFFFFF); border: 1px solid var(--thema-karte-border, #E2E8F0); border-radius: 14px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                        <span style="font-size: 0.95rem; font-weight: 700; color: #1E293B;">📦 Ablauftag-Pflege</span>
-                        <span style="font-size: 0.85rem; font-weight: 700; background: #F1F5F9; color: #0F766E; padding: 3px 8px; border-radius: 6px;">${statistiken.zielstatusErfasst} Artikel</span>
+                        <span style="font-size: 0.95rem; font-weight: 700; color: var(--thema-text, #1E293B);">📦 Ablauftag-Pflege</span>
+                        <span style="font-size: 0.85rem; font-weight: 700; background: var(--thema-input-bg, #F1F5F9); color: var(--thema-primaer, #0F766E); padding: 3px 8px; border-radius: 6px;">${statistiken.zielstatusErfasst} Artikel</span>
                     </div>
-                    <p style="font-size: 0.82rem; color: #64748B; line-height: 1.4; margin: 0;">
+                    <p style="font-size: 0.82rem; color: var(--thema-text-gedaempft, #64748B); line-height: 1.4; margin: 0;">
                         Verkauf / Nicht verkauft erfolgreich am Stichtag verbucht.
                     </p>
                 </div>
 
                 <!-- GERÄTE- & BERECHTIGUNGSINFO -->
-                <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
-                    <div style="padding: 14px 18px; background: #F8FAFC; border-bottom: 1px solid #E2E8F0; font-size: 0.82rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.5px;">
+                <div class="profil-info-liste" style="background: var(--thema-karte-bg, #FFFFFF); border: 1px solid var(--thema-karte-border, #E2E8F0); border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                    <div style="padding: 14px 18px; background: var(--thema-input-bg, #F8FAFC); border-bottom: 1px solid var(--thema-karte-border, #E2E8F0); font-size: 0.82rem; font-weight: 700; color: var(--thema-text-gedaempft, #475569); text-transform: uppercase; letter-spacing: 0.5px;">
                         Geräte- & Berechtigungsinfo
                     </div>
                     <div style="display: flex; flex-direction: column;">
-                        <div style="display: flex; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid #F1F5F9; font-size: 0.88rem;">
-                            <span style="color: #64748B;">Standort / Filiale</span>
-                            <span style="font-weight: 600; color: #1E293B;">${standortAnzeige}</span>
+                        <div style="display: flex; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid var(--thema-karte-border, #F1F5F9); font-size: 0.88rem;">
+                            <span style="color: var(--thema-text-gedaempft, #64748B);">Standort / Filiale</span>
+                            <span style="font-weight: 600; color: var(--thema-text, #1E293B);">${standortAnzeige}</span>
                         </div>
-                        <div style="display: flex; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid #F1F5F9; font-size: 0.88rem;">
-                            <span style="color: #64748B;">Personalnummer</span>
-                            <span style="font-weight: 600; color: #1E293B;">${benutzer.personalnummer || '---'}</span>
+                        <div style="display: flex; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid var(--thema-karte-border, #F1F5F9); font-size: 0.88rem;">
+                            <span style="color: var(--thema-text-gedaempft, #64748B);">Personalnummer</span>
+                            <span style="font-weight: 600; color: var(--thema-text, #1E293B);">${benutzer.personalnummer || '---'}</span>
                         </div>
-                        <div style="display: flex; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid #F1F5F9; font-size: 0.88rem;">
-                            <span style="color: #64748B;">Berechtigungsstufe</span>
-                            <span style="font-weight: 600; color: #0F766E;">${benutzer.rolle}</span>
+                        <div style="display: flex; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid var(--thema-karte-border, #F1F5F9); font-size: 0.88rem;">
+                            <span style="color: var(--thema-text-gedaempft, #64748B);">Berechtigungsstufe</span>
+                            <span style="font-weight: 600; color: var(--thema-primaer, #0F766E);">${benutzer.rolle}</span>
                         </div>
                         <div style="display: flex; justify-content: space-between; padding: 12px 18px; font-size: 0.88rem;">
-                            <span style="color: #64748B;">Aktivierungs-Key</span>
-                            <span style="font-family: monospace; font-weight: 600; color: #475569; font-size: 0.8rem;">
+                            <span style="color: var(--thema-text-gedaempft, #64748B);">Aktivierungs-Key</span>
+                            <span style="font-family: monospace; font-weight: 600; color: var(--thema-text-gedaempft, #475569); font-size: 0.8rem;">
                                 ${benutzer.schluessel ? benutzer.schluessel.substring(0, 14) + '...' : 'Aktiv'}
                             </span>
                         </div>
@@ -174,6 +174,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 localStorage.removeItem('kik_app_lizenz');
                 location.reload();
             });
+        }
+
+        if (typeof window.glitzerEffektAktualisieren === 'function') {
+            window.glitzerEffektAktualisieren();
         }
     }
 
