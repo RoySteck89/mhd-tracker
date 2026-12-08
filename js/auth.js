@@ -258,10 +258,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
-                // 1. Filiale sauber mit Nummer + Standort anlegen
+                // 1. Filiale sauber getrennt speichern: Standort in name, Nummer in filial_code
                 const { error: filialeError } = await window.supabaseVerbindung.client
                     .from('filialen')
-                    .insert([{ name: vollerFilialName, filial_code: filialnummer }]);
+                    .insert([{ name: standort, filial_code: filialnummer }]);
 
                 if (filialeError) throw filialeError;
 

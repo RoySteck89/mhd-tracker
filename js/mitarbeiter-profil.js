@@ -19,6 +19,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         const benutzer = JSON.parse(gespeicherteLizenz);
         const reinerName = (benutzer.name || 'Benutzer').replace(/\s*\([^)]*\)/g, '').trim();
 
+        let standortAnzeige = benutzer.filialname || benutzer.filiale_id || 'Zentrale';
+
         let statistiken = {
             erfassungenMonat: 0,
             reduzierungen: 0,
@@ -28,6 +30,23 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (window.supabaseVerbindung && window.supabaseVerbindung.client) {
             try {
+                // Filiale anhand filial_code nachschlagen und aus Nummer + Standort zusammensetzen
+                if (benutzer.filiale_id) {
+                    const codeSauber = benutzer.filiale_id.toString().trim();
+                    const { data: filialDaten, error: filialFehler } = await window.supabaseVerbindung.client
+                        .from('filialen')
+                        .select('name, filial_code')
+                        .eq('filial_code', codeSauber)
+                        .limit(1);
+
+                    if (!filialFehler && filialDaten && filialDaten.length > 0) {
+                        const f = filialDaten[0];
+                        const fCode = (f.filial_code || codeSauber).toString().trim();
+                        const fOrt = (f.name || '').toString().trim();
+                        standortAnzeige = fOrt ? `${fCode} ${fOrt}` : fCode;
+                    }
+                }
+
                 let query = window.supabaseVerbindung.client
                     .from('mhd_eintraege')
                     .select('*');
@@ -118,7 +137,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     <div style="display: flex; flex-direction: column;">
                         <div style="display: flex; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid #F1F5F9; font-size: 0.88rem;">
                             <span style="color: #64748B;">Standort / Filiale</span>
-                            <span style="font-weight: 600; color: #1E293B;">${benutzer.filialname || benutzer.filiale_id || 'Zentrale'}</span>
+                            <span style="font-weight: 600; color: #1E293B;">${standortAnzeige}</span>
                         </div>
                         <div style="display: flex; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid #F1F5F9; font-size: 0.88rem;">
                             <span style="color: #64748B;">Personalnummer</span>
