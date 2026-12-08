@@ -217,50 +217,83 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (btnTlRegistrieren) {
         btnTlRegistrieren.addEventListener('click', async () => {
-            const filialEingabeEl = document.getElementById('tl-reg-filialname');
+            const filialnummerEl = document.getElementById('tl-reg-filialnummer');
+            const standortEl = document.getElementById('tl-reg-standort');
             const nameEl = document.getElementById('tl-reg-name');
             const personalnummerEl = document.getElementById('tl-reg-persnr');
             const pinEl = document.getElementById('tl-reg-pin');
 
-            const filialEingabe = filialEingabeEl ? filialEingabeEl.value.trim() : '';
+            const filialnummer = filialnummerEl ? filialnummerEl.value.trim().replace(/^FIL-/i, '') : '';
+            const standort = standortEl ? standortEl.value.trim() : '';
             const name = nameEl ? nameEl.value.trim() : '';
             const personalnummer = personalnummerEl ? personalnummerEl.value.trim() : '';
             const pin = pinEl ? pinEl.value.trim() : '';
 
-            if (!filialEingabe || !name || !personalnummer || !pin) {
-                alert('Bitte fülle alle Felder aus.');
+            if (!filialnummer || !standort || !name || !personalnummer || !pin) {
+                alert('Bitte fülle Filialnummer, Standort, Name, Personalnummer und PIN aus.');
                 return;
             }
 
-            try {
-                await window.supabaseVerbindung.client
-                    .from('filialen')
-                    .insert([{ name: filialEingabe, filial_code: filialEingabe }]);
+            if (personalnummer.length !== 6) {
+                alert('Die Personalnummer muss genau 6-stellig sein.');
+                return;
+            }
 
+            if (pin.length !== 4) {
+                alert('Die PIN muss genau 4-stellig sein.');
+                return;
+            }
+
+            const vollerFilialName = `${filialnummer} ${standort}`;
+
+            try {
+                // Prüfen, ob die Filialnummer schon existiert
+                const { data: bestehendeFiliale } = await window.supabaseVerbindung.client
+                    .from('filialen')
+                    .select('id')
+                    .eq('filial_code', filialnummer);
+
+                if (bestehendeFiliale && bestehendeFiliale.length > 0) {
+                    alert(`Die Filialnummer "${filialnummer}" ist bereits im System registriert!`);
+                    return;
+                }
+
+                // 1. Filiale sauber mit Nummer + Standort anlegen
+                const { error: filialeError } = await window.supabaseVerbindung.client
+                    .from('filialen')
+                    .insert([{ name: vollerFilialName, filial_code: filialnummer }]);
+
+                if (filialeError) throw filialeError;
+
+                // 2. Mitarbeiter-Aushang-Key für genau diese Filialnummer anlegen
                 const mitarbeiterKeyCode = window.keyManager.generiereSicherenKey();
-                await window.supabaseVerbindung.client
+                const { error: maKeyError } = await window.supabaseVerbindung.client
                     .from('lizenz_schluessel')
                     .insert([{
                         schluessel_code: mitarbeiterKeyCode,
-                        bezeichnung: `Mitarbeiter-Key für ${filialEingabe}`,
+                        bezeichnung: `Mitarbeiter-Key für ${vollerFilialName}`,
                         rolle: 'Mitarbeiter',
-                        filiale_id: filialEingabe,
+                        filiale_id: filialnummer,
                         ist_einmalig: false,
                         benutzt: false,
                         thema: 'kik'
                     }]);
 
+                if (maKeyError) throw maKeyError;
+
+                // 3. Einmal-Key der Teamleitung einlösen
                 if (temporaererLizenzSpeicher && temporaererLizenzSpeicher.id && temporaererLizenzSpeicher.ist_einmalig) {
                     await window.keyManager.loeseEinmalKeyEin(temporaererLizenzSpeicher.id);
                 }
 
+                // 4. Teamleiter-Account mit reiner Filialnummer speichern
                 const { error: tlInsertError } = await window.supabaseVerbindung.client
                     .from('lizenz_schluessel')
                     .insert([{
                         schluessel_code: window.keyManager.generiereSicherenKey(),
                         bezeichnung: name,
                         rolle: 'Teamleitung',
-                        filiale_id: filialEingabe,
+                        filiale_id: filialnummer,
                         ist_einmalig: false,
                         benutzt: true,
                         personalnummer: personalnummer,
@@ -273,8 +306,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const lizenzInfo = {
                     name: name,
                     rolle: 'Teamleitung',
-                    filiale_id: filialEingabe,
-                    filialname: filialEingabe,
+                    filiale_id: filialnummer,
+                    filialname: vollerFilialName,
                     personalnummer: personalnummer,
                     pin: pin,
                     thema: 'kik'
@@ -282,7 +315,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 sessionStorage.setItem('kik_app_lizenz', JSON.stringify(lizenzInfo));
                 sessionStorage.removeItem('kik_aktive_ansicht');
-                alert(`Filiale "${filialEingabe}" erfolgreich eingerichtet!`);
+                alert(`Filiale "${vollerFilialName}" (Filial-Nr. ${filialnummer}) erfolgreich eingerichtet!`);
                 initialisiereAppSession(lizenzInfo);
 
             } catch (err) {

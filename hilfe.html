@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MHD Scanner-App – Offizielle Mitarbeiter-Anleitung</title>
+    <link rel="stylesheet" href="css/designs.css">
+    <style>
+        body {
+            background-color: #F8FAFC;
+            color: #0F172A;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .anleitung-container {
+            width: 100%;
+            max-width: 680px;
+            background: #FFFFFF;
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(13, 148, 136, 0.12);
+            padding: 32px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #0F766E;
+            border-bottom: 2px solid #E2E8F0;
+            padding-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #1E293B;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        p, li {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #334155;
+        }
+        ul, ol {
+            padding-left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .schritt-karte {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .code-box {
+            background: #0F172A;
+            color: #38BDF8;
+            font-family: 'JetBrains Mono', monospace;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+        }
+        .highlight-box {
+            background: #F0FDFA;
+            border-left: 4px solid #0D9488;
+            padding: 14px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.9rem;
+            color: #115E59;
+        }
+        .zurueck-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: #0D9488;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            align-self: flex-start;
+            transition: background 0.2s;
+        }
+        .zurueck-btn:hover {
+            background: #0F766E;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="anleitung-container">
+        
+        <a href="index.html" class="zurueck-btn">⬅️ Zurück zur App</a>
+
+        <h1>📖 Mitarbeiter-Handbuch & Workflow</h1>
+        <p>Willkommen bei der offiziellen Bedienungsanleitung der <strong>MHD Scanner-App</strong>. Diese Dokumentation führt dich Schritt für Schritt durch alle Funktionen, die du für die tägliche Frische- und MHD-Kontrolle in deiner Filiale benötigst.</p>
+
+        <!-- KAPITEL 1 -->
+        <div class="schritt-karte">
+            <h2>1. Erste Schritte & Anmeldung</h2>
+            <p>Beim ersten Öffnen der App (oder nach einem Schichtwechsel/Abmelden) landest du auf dem Anmeldebildschirm.</p>
+            <ul>
+                <li><strong>Schnell-Login:</strong> Gib deine 6-stellige Personalnummer und deine 4-stellige PIN ein und klicke auf <span class="code-box">🔓 Anmelden</span>.</li>
+                <li><strong>Erstinbetriebnahme (Neues Gerät):</strong> Klicke unten auf den Link zur Einrichtung. Wenn dir deine Teamleitung einen QR-Code oder Filial-Key gegeben hat (z. B. per magischem Link <span class="code-box">?key=KIK-...</span>), füllt sich das Feld automatisch. Trage im Anschluss deinen Namen, deine 6-stellige Personalnummer und deine PIN ein.</li>
+            </ul>
+        </div>
+
+        <!-- KAPITEL 2 -->
+        <div class="schritt-karte">
+            <h2>2. Tagesgeschäft: Neue MHDs erfassen (Name-First)</h2>
+            <p>Die Erfassung erfolgt komplett ohne Barcode-Scanner rein über eine intelligente Namenssuche:</p>
+            <ol>
+                <li><strong>Artikelname eingeben:</strong> Tippe den Namen des Artikels in das erste Feld ein. Ab dem 2. Buchstaben öffnet sich eine <em>Live-Autovervollständigungs-Box</em>, die dir passende Artikel aus der Datenbank vorschlägt. Klicke einen Vorschlag an, um den Namen und die Warengruppe direkt zu übernehmen.</li>
+                <li><strong>MHD eingeben:</strong> Gib das Mindesthaltbarkeitsdatum im Format <span class="code-box">TT.MM.JJ</span> ein (z. B. <span class="code-box">07.05.27</span>). Die App formatiert die Punkte automatisch mit und prüft im Hintergrund, ob das Kalenderdatum existiert.</li>
+                <li><strong>Warengruppe wählen:</strong> Wähle die passende Kategorie aus (<span class="code-box">🍫 Süßigkeiten</span>, <span class="code-box">🥤 Getränke</span> oder <span class="code-box">🐾 Tierfutter</span>).</li>
+                <li><strong>Speichern:</strong> Klicke auf <span class="code-box">💾 MHD Speichern</span>. Die App verhindert automatisch doppelte Einträge desselben Artikels mit exakt demselben MHD in deiner Filiale.</li>
+            </ol>
+        </div>
+
+        <!-- KAPITEL 3 -->
+        <div class="schritt-karte">
+            <h2>3. Aktive Filial-Artikel & Status-Pflege</h2>
+            <p>Direkt unter dem Erfassungsformular auf der Startseite siehst du den Bereich <strong>"Aktive Filial-Artikel"</strong>.</p>
+            <ul>
+                <li>Hier listet die App alle Artikel auf, deren MHD in den <strong>1-Monats-Vorlauf</strong> geraten ist.</li>
+                <li>Du kannst direkt über die Aktionsbuttons den Status des Artikels aktualisieren:
+                    <ul style="margin-top: 6px;">
+                        <li><span class="code-box" style="background:#FEF3C7; color:#856404;">🏷️ Reduzieren</span> – Wenn der Artikel im Preis gesenkt wurde.</li>
+                        <li><span class="code-box" style="background:#D4EDDA; color:#155724;">✅ Verkauft</span> – Wenn der Artikel erfolgreich verkauft wurde.</li>
+                        <li><span class="code-box" style="background:#F8D7DA; color:#721C24;">🗑️ Entsorgt</span> – Wenn das MHD überschritten ist und er aussortiert werden musste.</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <!-- KAPITEL 4 -->
+        <div class="schritt-karte">
+            <h2>4. Artikelliste & Bestands-Suche</h2>
+            <p>Über die untere Navigation (<span class="code-box">🔍 Artikelliste</span>) erreichst du die Übersicht aller im System registrierten Artikel:</p>
+            <ul>
+                <li><strong>Filter & Live-Suche:</strong> Nutze die Kategorietasten (Alle, Süßigkeiten, Getränke, Tierfutter) oder das Suchfeld, um gezielt nach Artikeln zu filtern.</li>
+                <li><strong>Details aufklappen:</strong> Klicke auf einen Artikel, um den Aufklapp-Pfeil zu aktivieren. Dir werden sofort alle in der Filiale erfassten MHD-Einträge inklusive ihres aktuellen Status angezeigt.</li>
+            </ul>
+        </div>
+
+        <!-- KAPITEL 5 -->
+        <div class="schritt-karte">
+            <h2>5. Dein Mitarbeiter-Profil & Gamification</h2>
+            <p>Unter dem Reiter <span class="code-box">👤 Profil</span> siehst du deine persönliche Erfolgsbilanz für den laufenden Monat:</p>
+            <ul>
+                <li><strong>Erfassungs-Zähler & Rang:</strong> Verfolge deine Anzahl an Scans und steige vom <em>Erfassers-Einsteiger 🥉</em> über den <em>MHD-Profi 🥈</em> zum <em>Master-Checker 🥇</em> auf.</li>
+                <li><strong>Design-Auswahl:</strong> Passe das Farbschema der App jederzeit über das Dropdown-Menü an (z. B. Modernes Türkis, Sanftes Pastellblau, Mintgrün u.v.m.).</li>
+                <li><strong>Schichtwechsel:</strong> Über den roten Button <span class="code-box" style="background:#FEF2F2; color:#DC2626;">🔒 Vom Gerät abmelden</span> kannst du das Gerät am Ende deiner Schicht sicher für den nächsten Kollegen freigeben.</li>
+            </ul>
+        </div>
+
+        <div class="highlight-box">
+            💡 <strong>Tipp für den Alltag:</strong> Die App speichert deine Sitzung sicher ab. Dank des integrierten Offline-Cache (Service Worker) kannst du die App im Notfall auch bei schwacher Netzverbindung zuverlässig bedienen!
+        </div>
+
+        <a href="index.html" class="zurueck-btn" style="margin-top: 10px;">⬅️ Zurück zur App</a>
+
+    </div>
+
+</body>
+</html>
