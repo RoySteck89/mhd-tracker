@@ -1,7 +1,8 @@
-const CACHE_NAME = 'mhd-tracker-dev-cache-v2';
+const CACHE_NAME = 'mhd-tracker-dev-cache-v3';
 const ASSETS_TO_CACHE = [
   './index.html',
   './css/designs.css',
+  './css/themen.css',
   './js/datenbank-verbindung.js',
   './js/benutzer-verwaltung.js',
   './js/scanner-logik.js',
@@ -16,12 +17,10 @@ const ASSETS_TO_CACHE = [
   './js/theme-switcher.js'
 ];
 
-// Installation & Sofortige Übernahme
 self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// Aktivierung & Alten Cache-Müll aufräumen
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keyList) => {
@@ -37,9 +36,6 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// NETWORK-FIRST STRATEGIE:
-// 1. Immer versuchen, die frischesten Dateien aus dem Netz zu laden.
-// 2. Wenn kein Internet da ist (offline), automatisch die gecachten Dateien nutzen.
 self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(event.request)

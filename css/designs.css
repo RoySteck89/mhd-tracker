@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MHD SCANNER-APP — MODERNES TÜRKIS / TEAL DESIGN (FEHLERFREI & SICHER)
+   BASIS-LAYOUT, STRUKTUR & KOMPONENTEN (OHNE THEMA-FARBEN)
    ========================================================================== */
 
 * {
@@ -15,7 +15,6 @@ body {
     min-height: 100vh;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     overflow: hidden;
-    background-color: #E2E8F0;
 }
 
 #app-container {
@@ -26,10 +25,7 @@ body {
     display: flex;
     flex-direction: column;
     position: relative;
-    box-shadow: 0 16px 40px rgba(13, 148, 136, 0.15);
     overflow: hidden;
-    background-color: #F8FAFC;
-    color: #0F172A;
 }
 
 /* --- KOPFZEILE (Header) --- */
@@ -40,17 +36,12 @@ body {
     flex-direction: column;
     gap: 10px;
     width: 100%;
-    background-color: var(--app-header-bg) !important;
-    color: #FFFFFF !important;
-    border-bottom: 1px solid var(--app-primary-hover) !important;
-    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
 }
 
 .header-titel {
     font-size: 1.25rem;
     font-weight: 700;
     letter-spacing: -0.01em;
-    color: #FFFFFF !important;
 }
 
 .header-rechte-seite {
@@ -62,27 +53,18 @@ body {
 }
 
 .benutzer-badge {
-    background-color: rgba(255, 255, 255, 0.15) !important;
-    color: #FFFFFF !important;
-    border: 1px solid rgba(255, 255, 255, 0.3) !important;
     padding: 8px 12px;
     font-size: 0.85rem;
     border-radius: 8px;
 }
 
 .view-switcher {
-    background-color: #FBBF24 !important;
-    color: #0F172A !important;
     font-weight: 700;
-    border: none !important;
     padding: 8px 12px;
     font-size: 0.85rem;
     border-radius: 8px;
     cursor: pointer;
     transition: background-color 0.2s ease;
-}
-.view-switcher:hover {
-    background-color: #F59E0B !important;
 }
 
 /* --- HAUPT-INHALTSBEREICH --- */
@@ -95,8 +77,6 @@ body {
     flex-direction: column;
     gap: 16px;
     width: 100%;
-    background-color: #F8FAFC !important;
-    color: #0F172A !important;
 }
 
 /* --- UNTERE NAVIGATION --- */
@@ -106,10 +86,7 @@ body {
     display: flex;
     justify-content: space-around;
     align-items: center;
-    border-top: 1px solid rgba(15, 118, 110, 0.15);
-    background-color: #FFFFFF !important;
     width: 100%;
-    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.04);
 }
 
 .nav-schaltflaeche {
@@ -120,39 +97,31 @@ body {
     align-items: center;
     justify-content: center;
     font-size: 0.75rem;
-    color: #64748B;
-    background: none !important;
-    border: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
+    background: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
     cursor: pointer;
     gap: 4px;
-    padding: 0 !important;
-    width: auto !important;
+    padding: 0;
+    width: auto;
     transition: color 0.2s ease;
 }
-.nav-schaltflaeche:hover {
-    color: var(--app-primary) !important;
-    background: none !important;
-}
-.nav-schaltflaeche.aktiv {
-    color: var(--app-primary) !important;
-    font-weight: 700;
-    background: none !important;
-}
 
-/* --- ANSICHTEN & KARTEN --- */
+/* --- ANSICHTEN & BEREICHE --- */
 .app-ansicht {
     display: none;
     flex-direction: column;
     gap: 16px;
     width: 100%;
 }
+
 .app-ansicht.aktiv {
     display: flex;
     flex-direction: column;
     width: 100%;
 }
+
 .ausblenden {
     display: none !important;
 }
@@ -164,6 +133,7 @@ body {
     width: 100%;
 }
 
+/* --- KARTEN & STATISTIKEN --- */
 .erfassungs-karte,
 .karten-bereich,
 .auth-karte,
@@ -173,57 +143,124 @@ body {
 .admin-schnell-liste > div,
 .artikel-karte-wrapper {
     padding: 16px 18px;
-    background-color: #FFFFFF !important;
-    border: 1px solid rgba(13, 148, 136, 0.15) !important;
     border-radius: 12px;
     display: flex;
     flex-direction: column;
     gap: 12px;
     width: 100%;
-    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.04);
 }
 
-/* --- SPEZIELL: Große Profil-Statistik-Karte passt sich der Theme-Farbe an --- */
 .admin-statistik-karte {
     padding: 16px 18px;
-    background-color: var(--app-primary) !important;
-    border: 1px solid var(--app-primary-hover) !important;
     border-radius: 12px;
     display: flex;
     flex-direction: column;
     gap: 12px;
     width: 100%;
-    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.15);
-    color: #FFFFFF !important;
 }
 
-/* --- FORMULARE & INPUTS (Volle Breite, sauberes Design) --- */
+.profil-kopfkarte {
+    border-radius: 16px;
+    padding: 28px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+}
+
+.profil-avatar-kreis {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.7rem;
+}
+
+.profil-name {
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.profil-rolle-badge {
+    padding: 5px 16px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+.profil-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 4px;
+}
+
+.profil-stat-wert {
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.profil-stat-label {
+    font-size: 0.75rem;
+    margin-top: 6px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.profil-info-zeile {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+}
+
+.profil-info-zeile:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.profil-info-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.profil-info-wert {
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: right;
+}
+
+/* --- FORMULARE & INPUTS --- */
 input[type="text"],
 input[type="search"],
 input[type="date"],
 input[type="number"],
 input[type="password"],
-select {
-    width: 100% !important;
-    box-sizing: border-box !important;
-    padding: 12px 14px !important;
-    font-size: 1rem !important;
-    border: 1px solid #CBD5E1 !important;
-    border-radius: 8px !important;
-    background-color: #F8FAFC !important;
-    color: #0F172A !important;
+select,
+textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    font-size: 1rem;
+    border-radius: 8px;
     outline: none;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-input:focus, select:focus {
-    border-color: var(--app-primary) !important;
-    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15) !important;
-    background-color: #FFFFFF !important;
-}
 
-/* --- NORMALE BUTTONS --- */
-.schaltflaeche-primaer, 
-button:not(.nav-schaltflaeche):not(.admin-subtab-btn) {
+/* --- BUTTONS --- */
+button,
+.schaltflaeche-primaer,
+.schaltflaeche-gruen,
+.btn-profil-gefahr {
     width: 100%;
     padding: 14px 16px;
     font-size: 0.95rem;
@@ -234,93 +271,21 @@ button:not(.nav-schaltflaeche):not(.admin-subtab-btn) {
     justify-content: center;
     gap: 8px;
     text-align: center;
-    background-color: var(--app-primary) !important;
-    color: #FFFFFF !important;
-    border: none !important;
     border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
     transition: background-color 0.2s ease, transform 0.1s ease;
 }
-.schaltflaeche-primaer:hover, 
-button:not(.nav-schaltflaeche):not(.admin-subtab-btn):hover {
-    background-color: var(--app-primary-hover) !important;
-}
-button:active {
+
+button:active,
+.btn-profil-gefahr:active {
     transform: scale(0.98);
 }
 
-.schaltflaeche-gruen {
-    background-color: #10B981 !important;
-    color: #FFFFFF !important;
-    border: none !important;
-    border-radius: 8px;
-    padding: 14px 16px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: background-color 0.2s ease;
-}
-.schaltflaeche-gruen:hover {
-    background-color: #059669 !important;
+.profil-aktionen {
+    margin-top: 4px;
 }
 
-/* ==========================================================================
-   VOLLSTÄNDIGE PASTELL-FARBPALETTE
-   ========================================================================== */
-
-:root {
-    --app-primary: #0D9488;
-    --app-primary-hover: #0F766E;
-    --app-header-bg: #0F766E;
-}
-
-[data-theme="tuerkis"] {
-    --app-primary: #0D9488;
-    --app-primary-hover: #0F766E;
-    --app-header-bg: #0F766E;
-}
-
-[data-theme="pastellblau"] {
-    --app-primary: #3B82F6;
-    --app-primary-hover: #2563EB;
-    --app-header-bg: #2563EB;
-}
-
-[data-theme="pastellrot"] {
-    --app-primary: #E11D48;
-    --app-primary-hover: #BE123C;
-    --app-header-bg: #BE123C;
-}
-
-[data-theme="mintgruen"] {
-    --app-primary: #10B981;
-    --app-primary-hover: #059669;
-    --app-header-bg: #059669;
-}
-
-[data-theme="lavendel"] {
-    --app-primary: #8B5CF6;
-    --app-primary-hover: #7C3AED;
-    --app-header-bg: #7C3AED;
-}
-
-[data-theme="pfirsich"] {
-    --app-primary: #F97316;
-    --app-primary-hover: #EA580C;
-    --app-header-bg: #EA580C;
-}
-
-[data-theme="vanille"] {
-    --app-primary: #D97706;
-    --app-primary-hover: #B45309;
-    --app-header-bg: #B45309;
-}
-
-[data-theme="rose"] {
-    --app-primary: #EC4899;
-    --app-primary-hover: #DB2777;
-    --app-header-bg: #DB2777;
+.btn-profil-gefahr {
+    min-height: 52px;
+    border-radius: 12px;
+    font-weight: 700;
 }

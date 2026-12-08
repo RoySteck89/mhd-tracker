@@ -9,18 +9,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const schrittTlReg = document.getElementById('auth-schritt-tl-registrierung');
     const schrittBlReg = document.getElementById('auth-schritt-bl-registrierung');
     const schrittMaReg = document.getElementById('auth-schritt-ma-registrierung');
-    
+
     const btnLoginAbsenden = document.getElementById('schaltflaeche-login-absenden');
     const btnZuAktivierung = document.getElementById('schaltflaeche-zu-aktivierung');
     const btnZuLogin = document.getElementById('schaltflaeche-zu-login');
 
     const btnAktivieren = document.getElementById('schaltflaeche-aktivieren');
     const eingabeSchluessel = document.getElementById('eingabe-aktivierungsschluessel');
-    
+
     const btnTlRegistrieren = document.getElementById('schaltflaeche-tl-registrieren');
     const btnBlRegistrieren = document.getElementById('schaltflaeche-bl-registrieren');
     const btnMaRegistrieren = document.getElementById('schaltflaeche-ma-registrieren');
-    
+
     const benutzerAnzeige = document.getElementById('benutzer-anzeige');
     const viewSwitcher = document.getElementById('admin-view-switcher');
     const fussNavigation = document.getElementById('fuss-navigation');
@@ -34,8 +34,13 @@ document.addEventListener('DOMContentLoaded', () => {
     let temporaererLizenzSpeicher = null;
 
     function wendeThemaAn(themaName) {
-        const gewaehltesTema = themaName || 'kik';
-        document.body.setAttribute('data-theme', gewaehltesTema);
+        const gewaehltesThema = localStorage.getItem('kik_app_theme') || themaName || 'tuerkis';
+        if (typeof window.themaSetzen === 'function') {
+            window.themaSetzen(gewaehltesThema);
+        } else {
+            document.body.setAttribute('data-theme', gewaehltesThema);
+            localStorage.setItem('kik_app_theme', gewaehltesThema);
+        }
     }
 
     function alleAppAnsichtenSperren() {
@@ -59,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ansichtAktivierung.classList.add('aktiv');
             ansichtAktivierung.style.display = 'flex';
         }
-        
+
         [schrittLogin, schrittCode, schrittTlReg, schrittBlReg, schrittMaReg].forEach(el => {
             if (el) {
                 el.style.display = 'none';
@@ -119,6 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 const lizenz = data[0];
+                const aktivesThema = localStorage.getItem('kik_app_theme') || lizenz.thema || 'tuerkis';
 
                 const lizenzInfo = {
                     id: lizenz.id,
@@ -128,12 +134,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     personalnummer: lizenz.personalnummer,
                     pin: lizenz.pin,
                     schluessel: lizenz.schluessel_code,
-                    thema: lizenz.thema || 'kik'
+                    thema: aktivesThema
                 };
 
                 sessionStorage.setItem('kik_app_lizenz', JSON.stringify(lizenzInfo));
                 sessionStorage.removeItem('kik_aktive_ansicht');
-                
+
                 if (persnrInput) persnrInput.value = '';
                 if (pinInput) pinInput.value = '';
 
@@ -245,9 +251,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const vollerFilialName = `${filialnummer} ${standort}`;
+            const aktivesThema = localStorage.getItem('kik_app_theme') || 'tuerkis';
 
             try {
-                // Prüfen, ob die Filialnummer schon existiert
                 const { data: bestehendeFiliale } = await window.supabaseVerbindung.client
                     .from('filialen')
                     .select('id')
@@ -258,14 +264,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
-                // 1. Filiale sauber getrennt speichern: Standort in name, Nummer in filial_code
                 const { error: filialeError } = await window.supabaseVerbindung.client
                     .from('filialen')
                     .insert([{ name: standort, filial_code: filialnummer }]);
 
                 if (filialeError) throw filialeError;
 
-                // 2. Mitarbeiter-Aushang-Key für genau diese Filialnummer anlegen
                 const mitarbeiterKeyCode = window.keyManager.generiereSicherenKey();
                 const { error: maKeyError } = await window.supabaseVerbindung.client
                     .from('lizenz_schluessel')
@@ -276,17 +280,15 @@ document.addEventListener('DOMContentLoaded', () => {
                         filiale_id: filialnummer,
                         ist_einmalig: false,
                         benutzt: false,
-                        thema: 'kik'
+                        thema: aktivesThema
                     }]);
 
                 if (maKeyError) throw maKeyError;
 
-                // 3. Einmal-Key der Teamleitung einlösen
                 if (temporaererLizenzSpeicher && temporaererLizenzSpeicher.id && temporaererLizenzSpeicher.ist_einmalig) {
                     await window.keyManager.loeseEinmalKeyEin(temporaererLizenzSpeicher.id);
                 }
 
-                // 4. Teamleiter-Account mit reiner Filialnummer speichern
                 const { error: tlInsertError } = await window.supabaseVerbindung.client
                     .from('lizenz_schluessel')
                     .insert([{
@@ -298,7 +300,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         benutzt: true,
                         personalnummer: personalnummer,
                         pin: pin,
-                        thema: 'kik'
+                        thema: aktivesThema
                     }]);
 
                 if (tlInsertError) throw tlInsertError;
@@ -310,7 +312,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     filialname: vollerFilialName,
                     personalnummer: personalnummer,
                     pin: pin,
-                    thema: 'kik'
+                    thema: aktivesThema
                 };
 
                 sessionStorage.setItem('kik_app_lizenz', JSON.stringify(lizenzInfo));
@@ -340,6 +342,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
+            const aktivesThema = localStorage.getItem('kik_app_theme') || 'tuerkis';
+
             try {
                 if (temporaererLizenzSpeicher && temporaererLizenzSpeicher.id && temporaererLizenzSpeicher.ist_einmalig) {
                     await window.keyManager.loeseEinmalKeyEin(temporaererLizenzSpeicher.id);
@@ -355,7 +359,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         benutzt: true,
                         personalnummer: personalnummer,
                         pin: pin,
-                        thema: 'kik'
+                        thema: aktivesThema
                     }]);
 
                 if (blInsertError) throw blInsertError;
@@ -365,7 +369,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     rolle: 'Bezirksleitung',
                     personalnummer: personalnummer,
                     pin: pin,
-                    thema: 'kik'
+                    thema: aktivesThema
                 };
 
                 sessionStorage.setItem('kik_app_lizenz', JSON.stringify(lizenzInfo));
@@ -400,10 +404,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            if (pin.length !== 4)  {
+            if (pin.length !== 4) {
                 alert('Die PIN muss genau 4-stellig sein.');
                 return;
             }
+
+            const aktivesThema = localStorage.getItem('kik_app_theme') || 'tuerkis';
 
             try {
                 if (!window.supabaseVerbindung || !window.supabaseVerbindung.client) {
@@ -425,7 +431,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             benutzt: true,
                             personalnummer: personalnummer,
                             pin: pin,
-                            thema: 'kik'
+                            thema: aktivesThema
                         }]);
 
                     if (error) throw error;
@@ -438,7 +444,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     personalnummer: personalnummer,
                     pin: pin,
                     schluessel: temporaererLizenzSpeicher ? temporaererLizenzSpeicher.schluessel_code : '',
-                    thema: 'kik'
+                    thema: aktivesThema
                 };
 
                 sessionStorage.setItem('kik_app_lizenz', JSON.stringify(lizenzInfo));
@@ -461,7 +467,6 @@ document.addEventListener('DOMContentLoaded', () => {
             benutzerAnzeige.innerHTML = `👑 <strong>${lizenz.name}</strong> (${lizenz.rolle})`;
         }
 
-        // Tageszeitabhängige Begrüßung aktualisieren
         const begruessungsText = document.getElementById('begruessungs-text');
         const begruessungsEmoji = document.getElementById('begruessungs-emoji');
         if (begruessungsText && lizenz.name) {
@@ -498,7 +503,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const gemerkteAnsicht = sessionStorage.getItem('kik_aktive_ansicht') || 'ansicht-startseite';
         const ansichten = document.querySelectorAll('.app-ansicht');
-        
+
         ansichten.forEach(ansicht => {
             if (ansicht.id === 'ansicht-aktivierung') return;
             if (ansicht.id === gemerkteAnsicht) {
@@ -521,8 +526,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        const aktuellesThema = lizenz.thema || 'kik';
-        wendeThemaAn(aktuellesThema);
+        wendeThemaAn(lizenz.thema || 'tuerkis');
 
         oberflaecheAnRolleAnpassen(lizenz.rolle);
 
@@ -559,7 +563,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const kopierBtn = document.getElementById('schaltflaeche-tl-key-kopieren');
         const qrBild = document.querySelector('.qr-code-bild');
         const btnQrDrucken = document.getElementById('schaltflaeche-tl-qr-drucken');
-        
+
         if (!keyAnzeige) return;
         keyAnzeige.textContent = 'Lade Code...';
 
@@ -576,16 +580,17 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const sauberFilialId = filialId.toString().trim();
             const schluessel = await window.supabaseVerbindung.datenAbrufen('lizenz_schluessel');
-            
-            let maKey = schluessel.find(k => 
-                k.filiale_id && 
-                k.filiale_id.toString().trim().toLowerCase() === sauberFilialId.toLowerCase() && 
-                k.rolle === 'Mitarbeiter' && 
+
+            let maKey = schluessel.find(k =>
+                k.filiale_id &&
+                k.filiale_id.toString().trim().toLowerCase() === sauberFilialId.toLowerCase() &&
+                k.rolle === 'Mitarbeiter' &&
                 !k.ist_einmalig
             );
 
             if (!maKey) {
                 const neuerKeyCode = window.keyManager.generiereSicherenKey();
+                const aktivesThema = localStorage.getItem('kik_app_theme') || 'tuerkis';
 
                 const { data: neuerKeyData, error: insertError } = await window.supabaseVerbindung.client
                     .from('lizenz_schluessel')
@@ -596,7 +601,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         filiale_id: sauberFilialId,
                         ist_einmalig: false,
                         benutzt: false,
-                        thema: 'kik'
+                        thema: aktivesThema
                     }])
                     .select();
 
@@ -714,7 +719,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 btn.addEventListener('click', (e) => {
                     const id = e.target.getAttribute('data-id');
                     const name = e.target.getAttribute('data-name');
-                    
+
                     if (bearbeitenKarte && bearbeitenIdInput && bearbeitenNameInput) {
                         bearbeitenIdInput.value = id;
                         bearbeitenNameInput.value = name;
@@ -808,7 +813,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const adminZentrale = document.getElementById('bereich-admin-zentrale');
         const blZentrale = document.getElementById('bereich-bl-zentrale');
         const tlZentrale = document.getElementById('bereich-teamleiter-zentrale');
-        
+
         const adminTabBtn = document.getElementById('nav-btn-admin');
         const tlTeamTabBtn = document.getElementById('nav-btn-tl-team');
 

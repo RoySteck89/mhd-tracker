@@ -1,0 +1,339 @@
+/* ==========================================================================
+   THEMEN & FARBPALETTEN (Zentrale Datei für alle Farbschemata)
+   Neue Themen einfach als [data-theme="name"] { ... } hinzufügen.
+   ========================================================================== */
+
+:root {
+    --thema-primaer: #0D9488;
+    --thema-primaer-hover: #0F766E;
+    --thema-header-bg: #0F766E;
+    --thema-header-text: #FFFFFF;
+    --thema-header-border: #0F766E;
+    --thema-body-bg: #E2E8F0;
+    --thema-container-bg: #F8FAFC;
+    --thema-inhalt-bg: #F8FAFC;
+    --thema-text: #0F172A;
+    --thema-text-gedaempft: #64748B;
+    --thema-karte-bg: #FFFFFF;
+    --thema-karte-border: rgba(13, 148, 136, 0.15);
+    --thema-karte-schatten: 0 4px 12px rgba(13, 148, 136, 0.04);
+    --thema-input-bg: #F8FAFC;
+    --thema-input-focus-bg: #FFFFFF;
+    --thema-input-border: #CBD5E1;
+    --thema-input-text: #0F172A;
+    --thema-input-placeholder: #94A3B8;
+    --thema-button-text: #FFFFFF;
+    --thema-button-schatten: 0 4px 12px rgba(13, 148, 136, 0.2);
+    --thema-gruen-bg: #10B981;
+    --thema-gruen-hover: #059669;
+    --thema-gruen-text: #FFFFFF;
+    --thema-gefahr-bg: #EF4444;
+    --thema-gefahr-hover: #DC2626;
+    --thema-gefahr-text: #FFFFFF;
+    --thema-gefahr-schatten: 0 4px 12px rgba(239, 68, 68, 0.25);
+    --thema-switcher-bg: #FBBF24;
+    --thema-switcher-hover: #F59E0B;
+    --thema-switcher-text: #0F172A;
+    --thema-badge-bg: rgba(255, 255, 255, 0.15);
+    --thema-badge-border: rgba(255, 255, 255, 0.3);
+    --thema-badge-text: #FFFFFF;
+    --thema-nav-bg: #FFFFFF;
+    --thema-nav-border: rgba(15, 118, 110, 0.15);
+    --thema-nav-text: #64748B;
+    --thema-nav-aktiv: var(--thema-primaer);
+    --thema-profil-kopf-bg: linear-gradient(135deg, var(--thema-primaer-hover) 0%, var(--thema-primaer) 100%);
+    --thema-profil-kopf-text: #FFFFFF;
+    --thema-profil-rolle-bg: rgba(255, 255, 255, 0.2);
+    --thema-profil-rolle-text: #FFFFFF;
+    --thema-container-schatten: 0 16px 40px rgba(13, 148, 136, 0.15);
+    --thema-header-schatten: 0 4px 12px rgba(13, 148, 136, 0.2);
+}
+
+/* --- FARBPALETTEN --- */
+[data-theme="tuerkis"] {
+    --thema-primaer: #0D9488;
+    --thema-primaer-hover: #0F766E;
+    --thema-header-bg: #0F766E;
+    --thema-header-border: #0F766E;
+}
+
+[data-theme="pastellblau"] {
+    --thema-primaer: #3B82F6;
+    --thema-primaer-hover: #2563EB;
+    --thema-header-bg: #2563EB;
+    --thema-header-border: #2563EB;
+}
+
+[data-theme="pastellrot"] {
+    --thema-primaer: #E11D48;
+    --thema-primaer-hover: #BE123C;
+    --thema-header-bg: #BE123C;
+    --thema-header-border: #BE123C;
+}
+
+[data-theme="mintgruen"] {
+    --thema-primaer: #10B981;
+    --thema-primaer-hover: #059669;
+    --thema-header-bg: #059669;
+    --thema-header-border: #059669;
+}
+
+[data-theme="lavendel"] {
+    --thema-primaer: #8B5CF6;
+    --thema-primaer-hover: #7C3AED;
+    --thema-header-bg: #7C3AED;
+    --thema-header-border: #7C3AED;
+}
+
+[data-theme="pfirsich"] {
+    --thema-primaer: #F97316;
+    --thema-primaer-hover: #EA580C;
+    --thema-header-bg: #EA580C;
+    --thema-header-border: #EA580C;
+}
+
+[data-theme="vanille"] {
+    --thema-primaer: #D97706;
+    --thema-primaer-hover: #B45309;
+    --thema-header-bg: #B45309;
+    --thema-header-border: #B45309;
+}
+
+[data-theme="rose"] {
+    --thema-primaer: #EC4899;
+    --thema-primaer-hover: #DB2777;
+    --thema-header-bg: #DB2777;
+    --thema-header-border: #DB2777;
+}
+
+[data-theme="kik"] {
+    --thema-primaer: #CC0000;
+    --thema-primaer-hover: #990000;
+    --thema-header-bg: #CC0000;
+    --thema-header-border: #990000;
+    --thema-switcher-bg: #FFC107;
+    --thema-switcher-hover: #F59E0B;
+    --thema-switcher-text: #1E293B;
+    --thema-profil-kopf-bg: linear-gradient(135deg, #CC0000 0%, #990000 100%);
+    --thema-profil-rolle-bg: #FFC107;
+    --thema-profil-rolle-text: #1E293B;
+}
+
+[data-theme="standard"] {
+    --thema-primaer: #003366;
+    --thema-primaer-hover: #004080;
+    --thema-header-bg: #003366;
+    --thema-header-border: #004080;
+    --thema-profil-kopf-bg: linear-gradient(135deg, #003366 0%, #004080 100%);
+    --thema-profil-rolle-bg: #FFC107;
+    --thema-profil-rolle-text: #1E293B;
+}
+
+[data-theme="dark"] {
+    --thema-primaer: #38BDF8;
+    --thema-primaer-hover: #0284C7;
+    --thema-header-bg: #18181B;
+    --thema-header-text: #FFFFFF;
+    --thema-header-border: #27272A;
+    --thema-body-bg: #0A0A0A;
+    --thema-container-bg: #121212;
+    --thema-inhalt-bg: #121212;
+    --thema-text: #F1F5F9;
+    --thema-text-gedaempft: #94A3B8;
+    --thema-karte-bg: #1E1E24;
+    --thema-karte-border: #2D2D38;
+    --thema-karte-schatten: 0 4px 16px rgba(0, 0, 0, 0.3);
+    --thema-input-bg: #121216;
+    --thema-input-focus-bg: #18181F;
+    --thema-input-border: #3F3F46;
+    --thema-input-text: #FFFFFF;
+    --thema-input-placeholder: #71717A;
+    --thema-button-text: #0F172A;
+    --thema-button-schatten: 0 4px 12px rgba(0, 0, 0, 0.4);
+    --thema-switcher-bg: #38BDF8;
+    --thema-switcher-hover: #7DD3FC;
+    --thema-switcher-text: #0F172A;
+    --thema-nav-bg: #18181B;
+    --thema-nav-border: #27272A;
+    --thema-nav-text: #A1A1AA;
+    --thema-nav-aktiv: #38BDF8;
+    --thema-profil-kopf-bg: linear-gradient(135deg, #1E1E24 0%, #2D2D38 100%);
+    --thema-profil-kopf-text: #FFFFFF;
+    --thema-profil-rolle-bg: #38BDF8;
+    --thema-profil-rolle-text: #0F172A;
+    --thema-container-schatten: 0 10px 40px rgba(0, 0, 0, 0.7);
+    --thema-header-schatten: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* --- ANWENDUNG DER THEMA-VARIABLEN --- */
+body {
+    background-color: var(--thema-body-bg);
+    color: var(--thema-text);
+}
+
+#app-container {
+    background-color: var(--thema-container-bg);
+    color: var(--thema-text);
+    box-shadow: var(--thema-container-schatten);
+}
+
+.app-header {
+    background-color: var(--thema-header-bg);
+    color: var(--thema-header-text);
+    border-bottom: 1px solid var(--thema-header-border);
+    box-shadow: var(--thema-header-schatten);
+}
+
+.header-titel {
+    color: var(--thema-header-text);
+}
+
+.benutzer-badge {
+    background-color: var(--thema-badge-bg);
+    color: var(--thema-badge-text);
+    border: 1px solid var(--thema-badge-border);
+}
+
+.view-switcher {
+    background-color: var(--thema-switcher-bg);
+    color: var(--thema-switcher-text);
+    border: none;
+}
+
+.view-switcher:hover {
+    background-color: var(--thema-switcher-hover);
+}
+
+#haupt-inhalt {
+    background-color: var(--thema-inhalt-bg);
+    color: var(--thema-text);
+}
+
+#fuss-navigation {
+    background-color: var(--thema-nav-bg);
+    border-top: 1px solid var(--thema-nav-border);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.04);
+}
+
+.nav-schaltflaeche {
+    color: var(--thema-nav-text);
+}
+
+.nav-schaltflaeche:hover,
+.nav-schaltflaeche.aktiv {
+    color: var(--thema-nav-aktiv);
+    font-weight: 700;
+}
+
+.erfassungs-karte,
+.karten-bereich,
+.auth-karte,
+.karten-hintergrund,
+.profil-stat-box,
+.profil-info-liste,
+.admin-schnell-liste > div,
+.artikel-karte-wrapper {
+    background-color: var(--thema-karte-bg);
+    color: var(--thema-text);
+    border: 1px solid var(--thema-karte-border);
+    box-shadow: var(--thema-karte-schatten);
+}
+
+.admin-statistik-karte {
+    background-color: var(--thema-primaer);
+    color: var(--thema-button-text);
+    border: 1px solid var(--thema-primaer-hover);
+    box-shadow: var(--thema-button-schatten);
+}
+
+.profil-kopfkarte {
+    background: var(--thema-profil-kopf-bg);
+    color: var(--thema-profil-kopf-text);
+    box-shadow: var(--thema-container-schatten);
+}
+
+.profil-rolle-badge {
+    background: var(--thema-profil-rolle-bg);
+    color: var(--thema-profil-rolle-text);
+}
+
+.profil-stat-wert {
+    color: var(--thema-primaer);
+}
+
+.profil-stat-wert.gruen {
+    color: var(--thema-gruen-bg);
+}
+
+.profil-stat-label,
+.profil-info-label,
+.bereichs-titel {
+    color: var(--thema-text-gedaempft);
+}
+
+.profil-info-wert {
+    color: var(--thema-text);
+}
+
+.profil-info-zeile {
+    border-bottom: 1px solid var(--thema-karte-border);
+}
+
+input[type="text"],
+input[type="search"],
+input[type="date"],
+input[type="number"],
+input[type="password"],
+select,
+textarea {
+    background-color: var(--thema-input-bg);
+    color: var(--thema-input-text);
+    border: 1px solid var(--thema-input-border);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--thema-input-placeholder);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--thema-primaer);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--thema-primaer) 20%, transparent);
+    background-color: var(--thema-input-focus-bg);
+}
+
+button:not(.nav-schaltflaeche):not(.admin-subtab-btn),
+.schaltflaeche-primaer {
+    background-color: var(--thema-primaer);
+    color: var(--thema-button-text);
+    border: none;
+    box-shadow: var(--thema-button-schatten);
+}
+
+button:not(.nav-schaltflaeche):not(.admin-subtab-btn):hover,
+.schaltflaeche-primaer:hover {
+    background-color: var(--thema-primaer-hover);
+}
+
+.schaltflaeche-gruen {
+    background-color: var(--thema-gruen-bg);
+    color: var(--thema-gruen-text);
+    border: none;
+}
+
+.schaltflaeche-gruen:hover {
+    background-color: var(--thema-gruen-hover);
+}
+
+.btn-profil-gefahr {
+    background-color: var(--thema-gefahr-bg);
+    color: var(--thema-gefahr-text);
+    border: none;
+    box-shadow: var(--thema-gefahr-schatten);
+}
+
+.btn-profil-gefahr:hover {
+    background-color: var(--thema-gefahr-hover);
+}
