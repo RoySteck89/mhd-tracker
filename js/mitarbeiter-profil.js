@@ -18,8 +18,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const benutzer = JSON.parse(gespeicherteLizenz);
         const reinerName = (benutzer.name || 'Benutzer').replace(/\s*\([^)]*\)/g, '').trim();
+        const istBezirksleitung = benutzer.rolle === 'Bezirksleitung';
 
-        let standortAnzeige = benutzer.filialname || benutzer.filiale_id || 'Zentrale';
+        let standortAnzeige = benutzer.filialname || benutzer.filiale_id || (istBezirksleitung ? 'Bezirk' : 'Zentrale');
 
         let statistiken = {
             erfassungenMonat: 0,
@@ -30,7 +31,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (window.supabaseVerbindung && window.supabaseVerbindung.client) {
             try {
-                // Filiale anhand filial_code nachschlagen und aus Nummer + Standort zusammensetzen
                 if (benutzer.filiale_id) {
                     const codeSauber = benutzer.filiale_id.toString().trim();
                     const { data: filialDaten, error: filialFehler } = await window.supabaseVerbindung.client
@@ -44,6 +44,16 @@ document.addEventListener('DOMContentLoaded', async () => {
                         const fCode = (f.filial_code || codeSauber).toString().trim();
                         const fOrt = (f.name || '').toString().trim();
                         standortAnzeige = fOrt ? `${fCode} ${fOrt}` : fCode;
+                    }
+                } else if (istBezirksleitung && benutzer.bezirk_id) {
+                    const { data: bezirkDaten } = await window.supabaseVerbindung.client
+                        .from('bezirke')
+                        .select('name')
+                        .eq('id', benutzer.bezirk_id)
+                        .limit(1);
+
+                    if (bezirkDaten && bezirkDaten.length > 0 && bezirkDaten[0].name) {
+                        standortAnzeige = bezirkDaten[0].name;
                     }
                 }
 
@@ -78,6 +88,27 @@ document.addEventListener('DOMContentLoaded', async () => {
             fortschrittProzent = 100;
         }
 
+        const basisUrl = window.location.origin + window.location.pathname;
+        const qrZielUrl = benutzer.schluessel
+            ? `${basisUrl}?key=${encodeURIComponent(benutzer.schluessel)}`
+            : basisUrl;
+        const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(qrZielUrl)}`;
+
+        const blQrKarteHtml = istBezirksleitung ? `
+            <div class="karten-bereich" style="background: var(--thema-karte-bg, #FFFFFF); border: 1px solid var(--thema-karte-border, #E2E8F0); border-radius: 14px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                <div style="font-size: 0.95rem; font-weight: 700; color: var(--thema-text, #1E293B); margin-bottom: 6px;">📱 App-Direktzugriff per QR-Code</div>
+                <p style="font-size: 0.82rem; color: var(--thema-text-gedaempft, #64748B); line-height: 1.4; margin: 0 0 12px 0;">
+                    Zeige oder drucke diesen QR-Code, um die App direkt auf einem anderen Gerät im Browser zu öffnen.
+                </p>
+                <div class="qr-code-zentriert" style="text-align: center; margin-bottom: 12px;">
+                    <img src="${qrApiUrl}" alt="App QR-Code" class="qr-code-bild" style="width: 160px; height: 160px; border-radius: 8px;">
+                </div>
+                <button type="button" id="schaltflaeche-bl-qr-drucken" class="schaltflaeche-gruen" style="width: 100%;">
+                    🖨️ QR-Code Aushang drucken / anzeigen
+                </button>
+            </div>
+        ` : '';
+
         profilBehaelter.innerHTML = `
             <div style="display: flex; flex-direction: column; gap: 16px; padding: 4px 0 24px 0;">
                 
@@ -105,6 +136,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                         </div>
                     </div>
                 </div>
+
+                ${blQrKarteHtml}
 
                 <!-- STATISTIK-GRID -->
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
@@ -165,6 +198,41 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             </div>
         `;
+
+        const btnBlQrDrucken = document.getElementById('schaltflaeche-bl-qr-drucken');
+        if (btnBlQrDrucken) {
+            btnBlQrDrucken.addEventListener('click', () => {
+                const printWindow = window.open('', '_blank');
+                if (!printWindow) return;
+                printWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>MHD Scanner-App - QR-Code Bezirksleitung (${reinerName})</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; text-align: center; padding: 50px; color: #0F766E; }
+                            h1 { font-size: 28px; margin-bottom: 10px; }
+                            p { font-size: 18px; color: #555; margin-bottom: 20px; }
+                            .qr-box { border: 3px dashed #0F766E; display: inline-block; padding: 25px; border-radius: 12px; background: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+                            img { width: 260px; height: 260px; }
+                            .footer { margin-top: 40px; font-size: 15px; font-weight: bold; color: #333; }
+                        </style>
+                    </head>
+                    <body>
+                        <h1>MHD Scanner-App – ${reinerName}</h1>
+                        <p>Scanne diesen QR-Code mit deiner Smartphone-Kamera, um die App im Browser zu öffnen.</p>
+                        <div class="qr-box">
+                            <img src="${qrApiUrl}" alt="App QR-Code">
+                        </div>
+                        <div class="footer">Bezirksleitung – ${standortAnzeige}</div>
+                        <script>
+                            window.onload = function() { window.print(); };
+                        </script>
+                    </body>
+                    </html>
+                `);
+                printWindow.document.close();
+            });
+        }
 
         const abmeldenBtn = document.getElementById('schaltflaeche-app-abmelden');
         if (abmeldenBtn) {

@@ -1,37 +1,72 @@
 /* ==========================================================================
-   BEZIRKSLEITUNG (BL) STEUERUNGSZENTRALE (GEKOPPELT AN DEN KEY-MANAGER)
+   BEZIRKSLEITUNG (BL) STEUERUNGSZENTRALE & FILIALEN-REITER
    ========================================================================== */
 
 async function blFilialenLaden() {
-    const listeBehaelter = document.getElementById('behaelter-bl-filialen-liste');
-    if (!window.supabaseVerbindung || !listeBehaelter) return;
+    const startListe = document.getElementById('behaelter-bl-filialen-liste');
+    const tabListe = document.getElementById('behaelter-bl-tab-filialen-liste');
+    const zielBehaelter = [startListe, tabListe].filter(Boolean);
 
-    listeBehaelter.innerHTML = '<div style="padding: 12px; text-align: center; color: #6C757D;">Lade Bezirks-Filialen...</div>';
+    if (!window.supabaseVerbindung || zielBehaelter.length === 0) return;
+
+    const ladeHtml = '<div style="padding: 12px; text-align: center; color: #6C757D;">Lade Bezirks-Filialen...</div>';
+    zielBehaelter.forEach(b => { b.innerHTML = ladeHtml; });
 
     try {
-        const filialen = await window.supabaseVerbindung.datenAbrufen('filialen');
-        const schluessel = await window.supabaseVerbindung.datenAbrufen('lizenz_schluessel');
+        const session = JSON.parse(sessionStorage.getItem('kik_app_lizenz') || '{}');
+        const bezirkId = session.bezirk_id || null;
 
-        if (!filialen || filialen.length === 0) {
-            listeBehaelter.innerHTML = '<div class="liste-karte" style="justify-content: center; color: #6C757D;">Keine Filialen im System registriert.</div>';
+        let filialen = await window.supabaseVerbindung.datenAbrufen('filialen') || [];
+        const schluessel = await window.supabaseVerbindung.datenAbrufen('lizenz_schluessel') || [];
+
+        if (bezirkId) {
+            filialen = filialen.filter(f => f.bezirk_id === null || f.bezirk_id === undefined || String(f.bezirk_id) === String(bezirkId));
+        }
+
+        if (filialen.length === 0) {
+            const leerHtml = '<div class="liste-karte" style="justify-content: center; color: #6C757D;">Keine Filialen im Bezirk registriert.</div>';
+            zielBehaelter.forEach(b => { b.innerHTML = leerHtml; });
             return;
         }
 
-        listeBehaelter.innerHTML = '';
-        filialen.forEach(item => {
-            const zugewiesenerKey = schluessel.find(k => (k.filiale_id === item.filial_code || k.filiale_id == item.id) && k.rolle === 'Teamleitung');
-            const verantwortlicher = zugewiesenerKey ? zugewiesenerKey.bezeichnung : 'Noch nicht zugeordnet';
+        zielBehaelter.forEach(behaelter => {
+            behaelter.innerHTML = '';
+            filialen.forEach(item => {
+                const zugewiesenerKey = schluessel.find(k =>
+                    (k.filiale_id === item.filial_code || String(k.filiale_id) === String(item.id)) &&
+                    k.rolle === 'Teamleitung'
+                );
+                const verantwortlicher = zugewiesenerKey ? zugewiesenerKey.bezeichnung : 'Noch nicht zugeordnet';
+                const gesperrt = zugewiesenerKey && zugewiesenerKey.benutzt === false && zugewiesenerKey.personalnummer;
 
-            const el = document.createElement('div');
-            el.className = 'liste-karte';
-            el.innerHTML = `
-                <div>
-                    <div class="liste-karte-titel">${item.name} <span style="font-size: 0.75rem; color: #6C757D;">(${item.filial_code || 'ID: ' + item.id})</span></div>
-                    <div class="liste-karte-untertitel">TL: <strong>${verantwortlicher}</strong></div>
-                </div>
-                <button class="btn-aktions-loeschen btn-bl-filiale-loeschen" data-id="${item.id}">🗑️ Löschen</button>
-            `;
-            listeBehaelter.appendChild(el);
+                const el = document.createElement('div');
+                el.className = 'liste-karte';
+                el.innerHTML = `
+                    <div>
+                        <div class="liste-karte-titel">${item.name} <span style="font-size: 0.75rem; color: #6C757D;">(${item.filial_code || 'ID: ' + item.id})</span> ${gesperrt ? '<span style="color:#DC2626; font-size:0.75rem;">(TL gesperrt)</span>' : ''}</div>
+                        <div class="liste-karte-untertitel">TL: <strong>${verantwortlicher}</strong></div>
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                        ${zugewiesenenerKey && zugewiesenerKey.personalnummer ? `<button class="btn-aktions-bearbeiten btn-bl-tl-sperren" data-key-id="${zugewiesenenerKey.id}" data-gesperrt="${gesperrt ? '1' : '0'}">${gesperrt ? '🔓 TL entsperren' : '🔒 TL sperren'}</button>` : ''}
+                        <button class="btn-aktions-loeschen btn-bl-filiale-loeschen" data-id="${item.id}">🗑️ Löschen</button>
+                    </div>
+                `;
+                behaelter.appendChild(el);
+            });
+        });
+
+        document.querySelectorAll('.btn-bl-tl-sperren').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const keyId = e.target.getAttribute('data-key-id');
+                const istGesperrt = e.target.getAttribute('data-gesperrt') === '1';
+                const { error } = await window.supabaseVerbindung.client
+                    .from('lizenz_schluessel')
+                    .update({ benutzt: istGesperrt })
+                    .eq('id', keyId);
+
+                if (!error) blFilialenLaden();
+                else alert('Fehler beim Ändern des TL-Status: ' + error.message);
+            });
         });
 
         document.querySelectorAll('.btn-bl-filiale-loeschen').forEach(btn => {
@@ -50,6 +85,8 @@ async function blFilialenLaden() {
     }
 }
 
+window.blFilialenLaden = blFilialenLaden;
+
 document.addEventListener('DOMContentLoaded', () => {
     const blKeyErstellenBtn = document.getElementById('schaltflaeche-bl-key-erstellen');
     if (blKeyErstellenBtn) {
@@ -60,13 +97,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 const session = JSON.parse(sessionStorage.getItem('kik_app_lizenz') || '{}');
                 const bezirkName = session.name || 'Bezirk';
 
-                // Einmal-Key für Teamleitung erstellen und automatisch dem Bezirk zuweisen
                 const erstellterKey = await window.keyManager.erstelleKey({
                     rolle: 'Teamleitung',
                     bezeichnung: `Teamleitung (Bezirk: ${bezirkName})`,
-                    filialeId: '', // Filiale wird von der TL bei Registrierung selbst benannt
+                    filialeId: '',
                     istEinmalig: true
                 });
+
+                if (session.bezirk_id && window.supabaseVerbindung && window.supabaseVerbindung.client && erstellterKey && erstellterKey.id) {
+                    await window.supabaseVerbindung.client
+                        .from('lizenz_schluessel')
+                        .update({ bezirk_id: session.bezirk_id })
+                        .eq('id', erstellterKey.id);
+                }
 
                 navigator.clipboard.writeText(erstellterKey.schluessel_code);
 
@@ -75,6 +118,13 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (err) {
                 alert('Fehler beim Erstellen des Keys: ' + err.message);
             }
+        });
+    }
+
+    const blFilialenTabBtn = document.getElementById('nav-btn-bl-filialen');
+    if (blFilialenTabBtn) {
+        blFilialenTabBtn.addEventListener('click', () => {
+            blFilialenLaden();
         });
     }
 

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LIZENZ- & AKTIVIERUNGSLOGIK (INKL. TAGESZEIT-BEGRÜSSUNG)
+   LIZENZ- & AKTIVIERUNGSLOGIK (INKL. TAGESZEIT-BEGRÜSSUNG & SPERRPRÜFUNG)
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -32,6 +32,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnMaAbbrechen = document.getElementById('schaltflaeche-ma-abbrechen');
 
     let temporaererLizenzSpeicher = null;
+
+    function istEintragGesperrt(datensatz) {
+        if (!datensatz) return false;
+        if (datensatz.gesperrt === true || datensatz.ist_gesperrt === true) return true;
+        if (datensatz.aktiv === false || datensatz.ist_aktiv === false) return true;
+        if (typeof datensatz.status === 'string') {
+            const st = datensatz.status.trim().toLowerCase();
+            if (st === 'gesperrt' || st === 'deaktiviert' || st === 'inaktiv' || st === 'blocked') {
+                return true;
+            }
+        }
+        // Bei eingelösten Nutzer-/Schlüssel-Einträgen wird 'benutzt = false' als deaktiviert/gesperrt gewertet
+        if (datensatz.benutzt === false && datensatz.personalnummer) {
+            return true;
+        }
+        return false;
+    }
 
     function wendeThemaAn(themaName) {
         const gewaehltesThema = localStorage.getItem('kik_app_theme') || themaName || 'tuerkis';
@@ -78,12 +95,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function zeigeAktivierung() {
+    function zeigeAktivierung(hinweisMeldung = '') {
         localStorage.removeItem('kik_app_lizenz');
         sessionStorage.removeItem('kik_app_lizenz');
         window.aktuellerBenutzer = null;
         zeigeAuthSchritt(schrittLogin);
         if (benutzerAnzeige) benutzerAnzeige.textContent = 'Nicht angemeldet';
+        if (hinweisMeldung) {
+            alert(hinweisMeldung);
+        }
     }
 
     if (btnZuAktivierung) {
@@ -124,6 +144,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 const lizenz = data[0];
+
+                if (istEintragGesperrt(lizenz)) {
+                    alert('Dieser Zugang ist gesperrt oder deaktiviert. Bitte wende dich an die Leitung oder den Admin.');
+                    return;
+                }
+
                 const aktivesThema = localStorage.getItem('kik_app_theme') || lizenz.thema || 'tuerkis';
 
                 const lizenzInfo = {
@@ -131,6 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     name: lizenz.bezeichnung || 'Benutzer',
                     rolle: lizenz.rolle,
                     filiale_id: lizenz.filiale_id || '',
+                    bezirk_id: lizenz.bezirk_id || null,
                     personalnummer: lizenz.personalnummer,
                     pin: lizenz.pin,
                     schluessel: lizenz.schluessel_code,
@@ -153,24 +180,39 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function pruefeAktivierung() {
+    async function pruefeAktivierung() {
         localStorage.removeItem('kik_app_lizenz');
         const gespeicherteLizenz = sessionStorage.getItem('kik_app_lizenz');
 
         if (!gespeicherteLizenz) {
             zeigeAktivierung();
-        } else {
-            try {
-                const lizenzData = JSON.parse(gespeicherteLizenz);
-                if (!lizenzData || !lizenzData.rolle) {
-                    throw new Error("Ungültige Lizenz-Struktur im Speicher.");
-                }
-                initialisiereAppSession(lizenzData);
-            } catch (err) {
-                console.error('Fehler beim Laden der Session, setze zurück:', err);
-                sessionStorage.removeItem('kik_app_lizenz');
-                zeigeAktivierung();
+            return;
+        }
+
+        try {
+            const lizenzData = JSON.parse(gespeicherteLizenz);
+            if (!lizenzData || !lizenzData.rolle) {
+                throw new Error('Ungültige Lizenz-Struktur im Speicher.');
             }
+
+            if (lizenzData.id && window.supabaseVerbindung && window.supabaseVerbindung.client) {
+                const { data, error } = await window.supabaseVerbindung.client
+                    .from('lizenz_schluessel')
+                    .select('*')
+                    .eq('id', lizenzData.id)
+                    .limit(1);
+
+                if (!error && data && data.length > 0 && istEintragGesperrt(data[0])) {
+                    zeigeAktivierung('Dein Zugang wurde gesperrt oder deaktiviert.');
+                    return;
+                }
+            }
+
+            initialisiereAppSession(lizenzData);
+        } catch (err) {
+            console.error('Fehler beim Laden der Session, setze zurück:', err);
+            sessionStorage.removeItem('kik_app_lizenz');
+            zeigeAktivierung();
         }
     }
 
@@ -197,6 +239,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 const lizenz = ergebnis.lizenz;
+                if (istEintragGesperrt(lizenz)) {
+                    alert('Dieser Aktivierungsschlüssel ist gesperrt oder deaktiviert.');
+                    return;
+                }
+
                 temporaererLizenzSpeicher = lizenz;
 
                 if (lizenz.rolle === 'Teamleitung') {
@@ -252,6 +299,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const vollerFilialName = `${filialnummer} ${standort}`;
             const aktivesThema = localStorage.getItem('kik_app_theme') || 'tuerkis';
+            const bezirkId = temporaererLizenzSpeicher && temporaererLizenzSpeicher.bezirk_id
+                ? temporaererLizenzSpeicher.bezirk_id
+                : null;
 
             try {
                 const { data: bestehendeFiliale } = await window.supabaseVerbindung.client
@@ -264,24 +314,30 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
+                const filialePayload = { name: standort, filial_code: filialnummer };
+                if (bezirkId) filialePayload.bezirk_id = bezirkId;
+
                 const { error: filialeError } = await window.supabaseVerbindung.client
                     .from('filialen')
-                    .insert([{ name: standort, filial_code: filialnummer }]);
+                    .insert([filialePayload]);
 
                 if (filialeError) throw filialeError;
 
                 const mitarbeiterKeyCode = window.keyManager.generiereSicherenKey();
+                const maKeyPayload = {
+                    schluessel_code: mitarbeiterKeyCode,
+                    bezeichnung: `Mitarbeiter-Key für ${vollerFilialName}`,
+                    rolle: 'Mitarbeiter',
+                    filiale_id: filialnummer,
+                    ist_einmalig: false,
+                    benutzt: false,
+                    thema: aktivesThema
+                };
+                if (bezirkId) maKeyPayload.bezirk_id = bezirkId;
+
                 const { error: maKeyError } = await window.supabaseVerbindung.client
                     .from('lizenz_schluessel')
-                    .insert([{
-                        schluessel_code: mitarbeiterKeyCode,
-                        bezeichnung: `Mitarbeiter-Key für ${vollerFilialName}`,
-                        rolle: 'Mitarbeiter',
-                        filiale_id: filialnummer,
-                        ist_einmalig: false,
-                        benutzt: false,
-                        thema: aktivesThema
-                    }]);
+                    .insert([maKeyPayload]);
 
                 if (maKeyError) throw maKeyError;
 
@@ -289,27 +345,33 @@ document.addEventListener('DOMContentLoaded', () => {
                     await window.keyManager.loeseEinmalKeyEin(temporaererLizenzSpeicher.id);
                 }
 
-                const { error: tlInsertError } = await window.supabaseVerbindung.client
+                const tlPayload = {
+                    schluessel_code: window.keyManager.generiereSicherenKey(),
+                    bezeichnung: name,
+                    rolle: 'Teamleitung',
+                    filiale_id: filialnummer,
+                    ist_einmalig: false,
+                    benutzt: true,
+                    personalnummer: personalnummer,
+                    pin: pin,
+                    thema: aktivesThema
+                };
+                if (bezirkId) tlPayload.bezirk_id = bezirkId;
+
+                const { data: tlInsertData, error: tlInsertError } = await window.supabaseVerbindung.client
                     .from('lizenz_schluessel')
-                    .insert([{
-                        schluessel_code: window.keyManager.generiereSicherenKey(),
-                        bezeichnung: name,
-                        rolle: 'Teamleitung',
-                        filiale_id: filialnummer,
-                        ist_einmalig: false,
-                        benutzt: true,
-                        personalnummer: personalnummer,
-                        pin: pin,
-                        thema: aktivesThema
-                    }]);
+                    .insert([tlPayload])
+                    .select();
 
                 if (tlInsertError) throw tlInsertError;
 
                 const lizenzInfo = {
+                    id: tlInsertData && tlInsertData[0] ? tlInsertData[0].id : undefined,
                     name: name,
                     rolle: 'Teamleitung',
                     filiale_id: filialnummer,
                     filialname: vollerFilialName,
+                    bezirk_id: bezirkId,
                     personalnummer: personalnummer,
                     pin: pin,
                     thema: aktivesThema
@@ -343,30 +405,39 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const aktivesThema = localStorage.getItem('kik_app_theme') || 'tuerkis';
+            const bezirkId = temporaererLizenzSpeicher && temporaererLizenzSpeicher.bezirk_id
+                ? temporaererLizenzSpeicher.bezirk_id
+                : null;
 
             try {
                 if (temporaererLizenzSpeicher && temporaererLizenzSpeicher.id && temporaererLizenzSpeicher.ist_einmalig) {
                     await window.keyManager.loeseEinmalKeyEin(temporaererLizenzSpeicher.id);
                 }
 
-                const { error: blInsertError } = await window.supabaseVerbindung.client
+                const blPayload = {
+                    schluessel_code: window.keyManager.generiereSicherenKey(),
+                    bezeichnung: name,
+                    rolle: 'Bezirksleitung',
+                    ist_einmalig: false,
+                    benutzt: true,
+                    personalnummer: personalnummer,
+                    pin: pin,
+                    thema: aktivesThema
+                };
+                if (bezirkId) blPayload.bezirk_id = bezirkId;
+
+                const { data: blInsertData, error: blInsertError } = await window.supabaseVerbindung.client
                     .from('lizenz_schluessel')
-                    .insert([{
-                        schluessel_code: window.keyManager.generiereSicherenKey(),
-                        bezeichnung: name,
-                        rolle: 'Bezirksleitung',
-                        ist_einmalig: false,
-                        benutzt: true,
-                        personalnummer: personalnummer,
-                        pin: pin,
-                        thema: aktivesThema
-                    }]);
+                    .insert([blPayload])
+                    .select();
 
                 if (blInsertError) throw blInsertError;
 
                 const lizenzInfo = {
+                    id: blInsertData && blInsertData[0] ? blInsertData[0].id : undefined,
                     name: name,
                     rolle: 'Bezirksleitung',
+                    bezirk_id: bezirkId,
                     personalnummer: personalnummer,
                     pin: pin,
                     thema: aktivesThema
@@ -410,6 +481,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const aktivesThema = localStorage.getItem('kik_app_theme') || 'tuerkis';
+            let neuerEintragId = undefined;
 
             try {
                 if (!window.supabaseVerbindung || !window.supabaseVerbindung.client) {
@@ -419,28 +491,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (temporaererLizenzSpeicher) {
                     const neuerPersönlicherCode = window.keyManager.generiereSicherenKey();
+                    const maPayload = {
+                        schluessel_code: neuerPersönlicherCode,
+                        bezeichnung: name,
+                        rolle: 'Mitarbeiter',
+                        filiale_id: temporaererLizenzSpeicher.filiale_id,
+                        ist_einmalig: true,
+                        benutzt: true,
+                        personalnummer: personalnummer,
+                        pin: pin,
+                        thema: aktivesThema
+                    };
+                    if (temporaererLizenzSpeicher.bezirk_id) {
+                        maPayload.bezirk_id = temporaererLizenzSpeicher.bezirk_id;
+                    }
 
-                    const { error } = await window.supabaseVerbindung.client
+                    const { data: insertData, error } = await window.supabaseVerbindung.client
                         .from('lizenz_schluessel')
-                        .insert([{
-                            schluessel_code: neuerPersönlicherCode,
-                            bezeichnung: name,
-                            rolle: 'Mitarbeiter',
-                            filiale_id: temporaererLizenzSpeicher.filiale_id,
-                            ist_einmalig: true,
-                            benutzt: true,
-                            personalnummer: personalnummer,
-                            pin: pin,
-                            thema: aktivesThema
-                        }]);
+                        .insert([maPayload])
+                        .select();
 
                     if (error) throw error;
+                    if (insertData && insertData[0]) neuerEintragId = insertData[0].id;
                 }
 
                 const lizenzInfo = {
+                    id: neuerEintragId,
                     name: name,
                     rolle: 'Mitarbeiter',
                     filiale_id: temporaererLizenzSpeicher ? temporaererLizenzSpeicher.filiale_id : '',
+                    bezirk_id: temporaererLizenzSpeicher ? temporaererLizenzSpeicher.bezirk_id || null : null,
                     personalnummer: personalnummer,
                     pin: pin,
                     schluessel: temporaererLizenzSpeicher ? temporaererLizenzSpeicher.schluessel_code : '',
@@ -501,9 +581,18 @@ document.addEventListener('DOMContentLoaded', () => {
             fussNavigation.style.display = 'flex';
         }
 
-        const gemerkteAnsicht = sessionStorage.getItem('kik_aktive_ansicht') || 'ansicht-startseite';
-        const ansichten = document.querySelectorAll('.app-ansicht');
+        oberflaecheAnRolleAnpassen(lizenz.rolle);
 
+        let gemerkteAnsicht = sessionStorage.getItem('kik_aktive_ansicht') || 'ansicht-startseite';
+        const wirksameRolle = window.aktiveSimulierteRolle || lizenz.rolle;
+
+        // Bezirksleitung darf keinen Barcode-Scanner / keine Artikel-Erfassung nutzen
+        if (wirksameRolle === 'Bezirksleitung' && gemerkteAnsicht === 'ansicht-suche') {
+            gemerkteAnsicht = 'ansicht-startseite';
+            sessionStorage.setItem('kik_aktive_ansicht', gemerkteAnsicht);
+        }
+
+        const ansichten = document.querySelectorAll('.app-ansicht');
         ansichten.forEach(ansicht => {
             if (ansicht.id === 'ansicht-aktivierung') return;
             if (ansicht.id === gemerkteAnsicht) {
@@ -528,13 +617,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
         wendeThemaAn(lizenz.thema || 'tuerkis');
 
-        oberflaecheAnRolleAnpassen(lizenz.rolle);
-
-        if (typeof window.aktiveFilialArtikelLaden === 'function') {
-            window.aktiveFilialArtikelLaden();
+        if (wirksameRolle !== 'Bezirksleitung') {
+            if (typeof window.aktiveFilialArtikelLaden === 'function') {
+                window.aktiveFilialArtikelLaden();
+            }
+            if (typeof window.artikelLaden === 'function') {
+                window.artikelLaden();
+            }
         }
-        if (typeof window.artikelLaden === 'function') {
-            window.artikelLaden();
+
+        if (lizenz.rolle === 'Bezirksleitung' || wirksameRolle === 'Bezirksleitung') {
+            if (typeof window.blFilialenLaden === 'function') {
+                window.blFilialenLaden();
+            }
         }
 
         if (lizenz.rolle === 'Teamleitung') {
@@ -699,20 +794,41 @@ document.addEventListener('DOMContentLoaded', () => {
             listeBehaelter.innerHTML = '';
             eingelösteKeys.forEach(item => {
                 const saubererName = (item.bezeichnung || 'Mitarbeiter').replace(/\s*\([^)]*\)/g, '').trim();
+                const gesperrt = istEintragGesperrt(item);
 
                 const el = document.createElement('div');
                 el.className = 'liste-karte';
                 el.innerHTML = `
                     <div>
-                        <div class="liste-karte-titel">${saubererName}</div>
+                        <div class="liste-karte-titel">${saubererName} ${gesperrt ? '<span style="color:#DC2626; font-size:0.75rem;">(Gesperrt)</span>' : ''}</div>
                         <div class="liste-karte-untertitel" style="font-size: 0.8rem; color: #6C757D;">Personalnummer: ${item.personalnummer || '---'}</div>
                     </div>
                     <div style="display: flex; gap: 6px;">
+                        <button class="btn-aktions-bearbeiten btn-ma-sperren" data-id="${item.id}" data-gesperrt="${gesperrt ? '1' : '0'}">${gesperrt ? '🔓 Entsperren' : '🔒 Sperren'}</button>
                         <button class="btn-aktions-bearbeiten btn-ma-bearbeiten" data-id="${item.id}" data-name="${saubererName}">✏️ Bearbeiten</button>
                         <button class="btn-aktions-loeschen btn-ma-loeschen" data-id="${item.id}">🗑️ Löschen</button>
                     </div>
                 `;
                 listeBehaelter.appendChild(el);
+            });
+
+            document.querySelectorAll('.btn-ma-sperren').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const id = e.target.getAttribute('data-id');
+                    const istAktuellGesperrt = e.target.getAttribute('data-gesperrt') === '1';
+                    const neuerStatus = !istAktuellGesperrt;
+                    const { error } = await window.supabaseVerbindung.client
+                        .from('lizenz_schluessel')
+                        .update({ benutzt: neuerStatus })
+                        .eq('id', id);
+
+                    if (!error) {
+                        const lizenz = JSON.parse(sessionStorage.getItem('kik_app_lizenz'));
+                        teamleiterMitarbeiterLaden(lizenz.filiale_id);
+                    } else {
+                        alert('Fehler beim Aktualisieren des Status: ' + error.message);
+                    }
+                });
             });
 
             document.querySelectorAll('.btn-ma-bearbeiten').forEach(btn => {
@@ -816,6 +932,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const adminTabBtn = document.getElementById('nav-btn-admin');
         const tlTeamTabBtn = document.getElementById('nav-btn-tl-team');
+        const blFilialenTabBtn = document.getElementById('nav-btn-bl-filialen');
+        const sucheTabBtn = document.querySelector('[data-ziel="ansicht-suche"]');
 
         if (scannerBereich) { scannerBereich.style.display = 'none'; scannerBereich.classList.add('ausblenden'); }
         if (adminZentrale) { adminZentrale.style.display = 'none'; adminZentrale.classList.add('ausblenden'); }
@@ -824,6 +942,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (adminTabBtn) { adminTabBtn.style.display = 'none'; adminTabBtn.classList.add('ausblenden'); }
         if (tlTeamTabBtn) { tlTeamTabBtn.style.display = 'none'; tlTeamTabBtn.classList.add('ausblenden'); }
+        if (blFilialenTabBtn) { blFilialenTabBtn.style.display = 'none'; blFilialenTabBtn.classList.add('ausblenden'); }
+        if (sucheTabBtn) { sucheTabBtn.style.display = 'flex'; sucheTabBtn.classList.remove('ausblenden'); }
 
         const zielRolle = window.aktiveSimulierteRolle || rolle;
 
@@ -832,6 +952,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (adminTabBtn) { adminTabBtn.style.display = 'flex'; adminTabBtn.classList.remove('ausblenden'); }
         } else if (zielRolle === 'Bezirksleitung') {
             if (blZentrale) { blZentrale.style.display = 'block'; blZentrale.classList.remove('ausblenden'); }
+            if (blFilialenTabBtn) { blFilialenTabBtn.style.display = 'flex'; blFilialenTabBtn.classList.remove('ausblenden'); }
+            if (sucheTabBtn) { sucheTabBtn.style.display = 'none'; sucheTabBtn.classList.add('ausblenden'); }
+            if (typeof window.blFilialenLaden === 'function') {
+                window.blFilialenLaden();
+            }
         } else if (zielRolle === 'Teamleitung') {
             if (tlZentrale) { tlZentrale.style.display = 'block'; tlZentrale.classList.remove('ausblenden'); }
             if (scannerBereich) { scannerBereich.style.display = 'block'; scannerBereich.classList.remove('ausblenden'); }

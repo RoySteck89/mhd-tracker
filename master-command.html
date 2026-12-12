@@ -299,10 +299,12 @@
             display: flex;
             gap: 12px;
             align-items: flex-end;
+            flex-wrap: wrap;
         }
 
         .form-group {
             flex: 1;
+            min-width: 180px;
             display: flex;
             flex-direction: column;
             gap: 6px;
@@ -384,7 +386,7 @@
         <div class="modal-box">
             <h3 style="font-size: 1.15rem; font-weight: 700;">Profil bearbeiten</h3>
             <input type="hidden" id="edit-id">
-            
+
             <div class="form-group">
                 <label>Name / Bezeichnung</label>
                 <input type="text" id="edit-name" class="form-control" placeholder="Name eingeben...">
@@ -401,6 +403,12 @@
                 <label>Filiale / Bindung</label>
                 <input type="text" id="edit-filiale" class="form-control" placeholder="z.B. 2053">
             </div>
+            <div class="form-group" id="edit-bezirk-gruppe" style="display: none;">
+                <label>Bezirk zuweisen (Bezirksleitung)</label>
+                <select id="edit-bezirk" class="form-control">
+                    <option value="">-- Kein Bezirk zugewiesen --</option>
+                </select>
+            </div>
 
             <div style="display: flex; gap: 10px; margin-top: 10px;">
                 <button class="btn btn-secondary" id="modal-abbrechen" style="flex: 1;">Abbrechen</button>
@@ -409,19 +417,25 @@
         </div>
     </div>
 
-    <!-- Bearbeitungs-Modal für Filialen -->
+    <!-- Bearbeitungs-Modal für Filialen (inkl. Bezirkszuweisung: Filiale -> Bezirk) -->
     <div id="filiale-modal-overlay">
         <div class="modal-box">
-            <h3 style="font-size: 1.15rem; font-weight: 700;">Filiale bearbeiten</h3>
+            <h3 style="font-size: 1.15rem; font-weight: 700;">Filiale bearbeiten & Bezirk zuweisen</h3>
             <input type="hidden" id="edit-filiale-id">
-            
+
             <div class="form-group">
                 <label>Filial-Name / Standort</label>
-                <input type="text" id="edit-filiale-name" class="form-control" placeholder="z.B. 2053 Dietmannsried">
+                <input type="text" id="edit-filiale-name" class="form-control" placeholder="z.B. Dietmannsried">
             </div>
             <div class="form-group">
                 <label>Filial-Code / ID</label>
                 <input type="text" id="edit-filiale-code" class="form-control" placeholder="z.B. 2053">
+            </div>
+            <div class="form-group">
+                <label>Zugewiesener Bezirk (Filiale dem Bezirk zuweisen)</label>
+                <select id="edit-filiale-bezirk" class="form-control">
+                    <option value="">-- Kein Bezirk zugewiesen --</option>
+                </select>
             </div>
 
             <div style="display: flex; gap: 10px; margin-top: 10px;">
@@ -444,7 +458,7 @@
 
             <div class="nav-links">
                 <button class="nav-btn" data-tab="tab-ubersicht">📊 Übersicht & Live</button>
-                
+
                 <div style="font-size: 0.75rem; color: var(--text-muted); padding: 12px 16px 4px 16px; font-weight: 700; text-transform: uppercase;">Lizenz & Personal</div>
                 <button class="nav-btn nav-unterpunkt" data-tab="tab-mitarbeiter">👤 Mitarbeiter</button>
                 <button class="nav-btn nav-unterpunkt" data-tab="tab-teamleiter">📋 Teamleitungen</button>
@@ -630,22 +644,42 @@
             <!-- TAB 6: FILIALEN & BEZIRKE -->
             <div id="tab-filialen" class="admin-tab-inhalt">
                 <div class="card-box">
-                    <div class="card-titel">Neue Filiale anlegen</div>
+                    <div class="card-titel">Neuen Bezirk anlegen</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Bezirksname</label>
+                            <input type="text" id="cmd-bezirk-name" class="form-control" placeholder="z.B. Allgäu / Bezirk Süd">
+                        </div>
+                        <button class="btn" id="cmd-bezirk-erstellen" style="height: 41px;">🗺️ Bezirk anlegen</button>
+                    </div>
+                    <div id="bezirke-liste-behaelter" style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
+                        <div style="text-align: center; color: var(--text-muted); padding: 12px;">Lade Bezirke...</div>
+                    </div>
+                </div>
+
+                <div class="card-box">
+                    <div class="card-titel">Neue Filiale anlegen & Bezirk zuweisen</div>
                     <div class="form-row">
                         <div class="form-group">
                             <label>Standort / Name</label>
-                            <input type="text" id="cmd-filiale-name" class="form-control" placeholder="z.B. 2053 Dietmannsried">
+                            <input type="text" id="cmd-filiale-name" class="form-control" placeholder="z.B. Dietmannsried">
                         </div>
                         <div class="form-group">
                             <label>Filial-Code / ID</label>
                             <input type="text" id="cmd-filiale-code" class="form-control" placeholder="z.B. 2053">
+                        </div>
+                        <div class="form-group">
+                            <label>Bezirk zuweisen</label>
+                            <select id="cmd-filiale-bezirk" class="form-control">
+                                <option value="">-- Kein Bezirk zugewiesen --</option>
+                            </select>
                         </div>
                         <button class="btn" id="cmd-filiale-erstellen" style="height: 41px;">🏢 Filiale registrieren</button>
                     </div>
                 </div>
 
                 <div class="card-box">
-                    <div class="card-titel">Registrierte Filialen, Teamleiter-Keys & Mitarbeiter-Aushänge</div>
+                    <div class="card-titel">Registrierte Filialen, Bezirkszuordnung, Teamleiter-Keys & Mitarbeiter-Aushänge</div>
                     <div id="filialen-liste-behaelter" style="display: flex; flex-direction: column; gap: 8px;">
                         <div style="text-align: center; color: var(--text-muted); padding: 20px;">Lade Filialen...</div>
                     </div>
@@ -656,7 +690,7 @@
             <div id="tab-artikel" class="admin-tab-inhalt">
                 <div class="card-box">
                     <div class="card-titel">Artikel- & MHD-Verwaltung (App-Ansicht)</div>
-                    
+
                     <div class="form-row" style="margin-bottom: 12px;">
                         <div class="form-group">
                             <label>Live-Suche nach Artikelnamen</label>
@@ -683,7 +717,7 @@
     <!-- Master-Command Logik -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const MASTER_PIN = "9999"; 
+            const MASTER_PIN = "9999";
             const eingabePin = prompt("🔒 Master Command Center gesichert.\nBitte Master-Code eingeben:");
             if (eingabePin !== MASTER_PIN) {
                 alert("Zugriff verweigert! Falscher Code.");
@@ -698,6 +732,7 @@
             let alleArtikelCache = [];
             let alleKeysCache = [];
             let alleNutzerCache = [];
+            let alleBezirkeCache = [];
             let aktuellerFilter = 'alle';
 
             const navButtons = document.querySelectorAll('.nav-btn');
@@ -737,19 +772,74 @@
                 return `KIK-${block()}-${block()}-${block()}`;
             }
 
+            function bezirkDropdownsBefuellen(ausgewaehlteBezirkId = '') {
+                const neuSelect = document.getElementById('cmd-filiale-bezirk');
+                const editSelect = document.getElementById('edit-filiale-bezirk');
+                const blBezirkSelect = document.getElementById('edit-bezirk');
+
+                const sortierteBezirke = [...alleBezirkeCache].sort((a, b) =>
+                    (a.name || '').localeCompare(b.name || '', 'de')
+                );
+
+                if (neuSelect) {
+                    const aktuellerWert = neuSelect.value;
+                    neuSelect.innerHTML = '<option value="">-- Kein Bezirk zugewiesen --</option>';
+                    sortierteBezirke.forEach(bez => {
+                        const opt = document.createElement('option');
+                        opt.value = String(bez.id);
+                        opt.textContent = bez.name || `Bezirk ${bez.id}`;
+                        neuSelect.appendChild(opt);
+                    });
+                    if (aktuellerWert) neuSelect.value = aktuellerWert;
+                }
+
+                if (editSelect) {
+                    editSelect.innerHTML = '<option value="">-- Kein Bezirk zugewiesen --</option>';
+                    sortierteBezirke.forEach(bez => {
+                        const opt = document.createElement('option');
+                        opt.value = String(bez.id);
+                        opt.textContent = bez.name || `Bezirk ${bez.id}`;
+                        editSelect.appendChild(opt);
+                    });
+                    editSelect.value = ausgewaehlteBezirkId ? String(ausgewaehlteBezirkId) : '';
+                }
+
+                if (blBezirkSelect) {
+                    const prevVal = blBezirkSelect.value;
+                    blBezirkSelect.innerHTML = '<option value="">-- Kein Bezirk zugewiesen --</option>';
+                    sortierteBezirke.forEach(bez => {
+                        const opt = document.createElement('option');
+                        opt.value = String(bez.id);
+                        opt.textContent = bez.name || `Bezirk ${bez.id}`;
+                        blBezirkSelect.appendChild(opt);
+                    });
+                    if (prevVal) blBezirkSelect.value = prevVal;
+                }
+            }
+
+            function ermittleBezirksName(bezirkId) {
+                if (!bezirkId && bezirkId !== 0) return 'Nicht zugewiesen';
+                const treffer = alleBezirkeCache.find(b => String(b.id) === String(bezirkId));
+                return treffer ? (treffer.name || `Bezirk ${treffer.id}`) : `Bezirk #${bezirkId}`;
+            }
+
             async function datenLaden() {
                 try {
-                    const [filialenRes, schluesselRes, artikelRes, mhdRes] = await Promise.all([
+                    const [bezirkeRes, filialenRes, schluesselRes, artikelRes, mhdRes] = await Promise.all([
+                        supabaseClient.from('bezirke').select('*'),
                         supabaseClient.from('filialen').select('*'),
                         supabaseClient.from('lizenz_schluessel').select('*'),
                         supabaseClient.from('artikel').select('*'),
                         supabaseClient.from('mhd_eintraege').select('*')
                     ]);
 
+                    alleBezirkeCache = bezirkeRes.data || [];
                     const filialen = filialenRes.data || [];
                     alleKeysCache = schluesselRes.data || [];
                     const artikel = artikelRes.data || [];
                     const mhdEintraege = mhdRes.data || [];
+
+                    bezirkDropdownsBefuellen();
 
                     alleArtikelCache = artikel.sort((a, b) => a.artikelname.localeCompare(b.artikelname, 'de'));
                     alleNutzerCache = alleKeysCache.filter(k => k.benutzt || k.personalnummer);
@@ -784,15 +874,15 @@
                             const istTeamleiter = (k.rolle.toLowerCase() === 'teamleitung');
                             const istMitarbeiterAushang = (k.rolle.toLowerCase() === 'mitarbeiter' && k.filiale_id && !k.ist_einmalig);
                             const tr = document.createElement('tr');
-                            
+
                             tr.innerHTML = `
                                 <td class="mono">${k.schluessel_code}</td>
                                 <td><strong>${k.rolle}</strong></td>
                                 <td>${k.bezeichnung || '---'} ${k.personalnummer ? `<span style="font-size: 0.75rem; color: var(--text-muted);">(Pers-Nr: ${k.personalnummer})</span>` : ''}</td>
                                 <td>${k.filiale_id || 'Zentrale'}</td>
                                 <td>
-                                    ${istTeamleiter 
-                                        ? `<span style="background: rgba(16, 185, 129, 0.15); color: var(--success); padding: 4px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;">🔒 Geschützter Teamleiter-Key</span>` 
+                                    ${istTeamleiter
+                                        ? `<span style="background: rgba(16, 185, 129, 0.15); color: var(--success); padding: 4px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;">🔒 Geschützter Teamleiter-Key</span>`
                                         : istMitarbeiterAushang
                                         ? `<span style="background: rgba(13, 148, 136, 0.15); color: #2DD4BF; padding: 4px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;">🔒 Geschützter Mitarbeiter-Aushang (Multikey)</span>`
                                         : `<button class="btn btn-danger btn-loeschen" data-table="lizenz_schluessel" data-id="${k.id}" style="padding: 4px 8px; font-size: 0.78rem;">🗑️ Löschen</button>`
@@ -803,6 +893,7 @@
                         });
                     }
 
+                    bezirkeAnsichtRendern(alleBezirkeCache, filialen, alleKeysCache);
                     filialenAnsichtRendern(filialen, alleKeysCache);
                     artikelAnsichtRendern();
 
@@ -835,7 +926,7 @@
                 const suchBegriff = document.getElementById('cmd-keys-suche').value.trim().toLowerCase();
 
                 const offeneKeys = alleKeysCache.filter(k => !k.benutzt && !k.personalnummer && k.rolle.toLowerCase() !== 'master-admin' && !(k.rolle.toLowerCase() === 'mitarbeiter' && k.filiale_id));
-                
+
                 const gefiltert = offeneKeys.filter(k => {
                     if (!suchBegriff) return true;
                     return (k.schluessel_code && k.schluessel_code.toLowerCase().includes(suchBegriff)) ||
@@ -864,8 +955,8 @@
                         <td>${k.bezeichnung || '---'}</td>
                         <td>${k.filiale_id || 'Zentrale / Offen'}</td>
                         <td>
-                            ${accountBereitsAktiv 
-                                ? `<span style="color: var(--success); font-weight: 600; font-size: 0.8rem;">✅ Account bereits aktiv (Kann gelöscht werden)</span>` 
+                            ${accountBereitsAktiv
+                                ? `<span style="color: var(--success); font-weight: 600; font-size: 0.8rem;">✅ Account bereits aktiv (Kann gelöscht werden)</span>`
                                 : `<span style="color: var(--warning); font-weight: 600; font-size: 0.8rem;">⏳ Noch unbenutzt / offen</span>`
                             }
                         </td>
@@ -895,7 +986,7 @@
                         <td class="mono">${u.pin || '---'}</td>
                         ${istBl ? '' : `<td>${u.filiale_id || '---'}</td>`}
                         <td style="display: flex; gap: 6px;">
-                            <button class="btn btn-secondary btn-bearbeiten" data-id="${u.id}" data-name="${u.bezeichnung || ''}" data-persnr="${u.personalnummer || ''}" data-pin="${u.pin || ''}" data-filiale="${u.filiale_id || ''}" data-rolle="${u.rolle}" style="padding: 4px 8px; font-size: 0.78rem;">✏️ Bearbeiten</button>
+                            <button class="btn btn-secondary btn-bearbeiten" data-id="${u.id}" data-name="${u.bezeichnung || ''}" data-persnr="${u.personalnummer || ''}" data-pin="${u.pin || ''}" data-filiale="${u.filiale_id || ''}" data-bezirk="${u.bezirk_id ?? ''}" data-rolle="${u.rolle}" style="padding: 4px 8px; font-size: 0.78rem;">✏️ Bearbeiten</button>
                             <button class="btn btn-danger btn-loeschen" data-table="lizenz_schluessel" data-id="${u.id}" style="padding: 4px 8px; font-size: 0.78rem;">🗑️ Löschen</button>
                         </td>
                     `;
@@ -903,116 +994,170 @@
                 });
             }
 
-            function filialenAnsichtRendern(filialen, schluessel) {
-                const behaelter = document.getElementById('filialen-liste-behaelter');
-                if (filialen.length === 0) {
-                    behaelter.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 20px;">Keine Filialen registriert.</div>`;
+            function bezirkeAnsichtRendern(bezirke, filialen, schluessel) {
+                const behaelter = document.getElementById('bezirke-liste-behaelter');
+                if (!behaelter) return;
+
+                if (!bezirke || bezirke.length === 0) {
+                    behaelter.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 12px;">Noch keine Bezirke angelegt.</div>`;
                     return;
                 }
 
                 behaelter.innerHTML = '';
-                filialen.forEach(f => {
-                    const fCode = f.filial_code ? f.filial_code.toString().trim() : '';
-                    const saubereFilialCode = fCode.toLowerCase();
-                    
-                    const teamleiterKey = schluessel.find(k => k.filiale_id && k.filiale_id.toString().trim().toLowerCase() === saubereFilialCode && k.rolle.toLowerCase() === 'teamleitung');
-                    const mitarbeiterAushangKey = schluessel.find(k => k.filiale_id && k.filiale_id.toString().trim().toLowerCase() === saubereFilialCode && k.rolle.toLowerCase() === 'mitarbeiter' && !k.ist_einmalig);
-                    
-                    const registrierteMitarbeiter = schluessel.filter(k => {
-                        const kFiliale = k.filiale_id ? k.filiale_id.toString().trim().toLowerCase() : '';
-                        return kFiliale === saubereFilialCode && k.rolle.toLowerCase() === 'mitarbeiter' && k.ist_einmalig === true && (k.benutzt || k.personalnummer);
-                    });
+                bezirke.forEach(b => {
+                    const zugeordneteFilialen = filialen.filter(f => String(f.bezirk_id) === String(b.id));
+                    const blNutzer = schluessel.filter(k =>
+                        k.rolle && k.rolle.toLowerCase() === 'bezirksleitung' &&
+                        ((k.bezirk_id && String(k.bezirk_id) === String(b.id)) ||
+                         (k.bezeichnung && b.name && k.bezeichnung.toLowerCase().includes(b.name.toLowerCase())))
+                    );
 
-                    const card = document.createElement('div');
-                    card.style.cssText = 'background: #0F172A; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden;';
-                    
-                    card.innerHTML = `
-                        <div class="filiale-kopf" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; cursor: pointer;">
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <span class="pfeil" style="color: var(--text-muted); font-size: 0.8rem;">▶</span>
-                                <div>
-                                    <div style="font-weight: 600; color: var(--text-main);">${f.name} <span class="mono" style="font-size: 0.8rem;">(${fCode})</span></div>
-                                    <div style="font-size: 0.75rem; color: var(--text-muted);">Teamleitung: ${teamleiterKey ? teamleiterKey.bezeichnung : 'Nicht zugeordnet'} | Reg. Mitarbeiter: ${registrierteMitarbeiter.length}</div>
-                                </div>
-                            </div>
-                            <div style="display: flex; gap: 6px;" onclick="event.stopPropagation()">
-                                <button class="btn btn-secondary btn-filiale-bearbeiten" data-id="${f.id}" data-name="${f.name || ''}" data-code="${fCode}" style="padding: 4px 8px; font-size: 0.78rem;">✏️ Bearbeiten</button>
-                                <button class="btn btn-danger btn-loeschen" data-table="filialen" data-id="${f.id}" style="padding: 4px 8px; font-size: 0.78rem;">🗑️ Löschen</button>
-                            </div>
+                    const row = document.createElement('div');
+                    row.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #0F172A; border: 1px solid var(--border-color); border-radius: 8px; gap: 12px;';
+                    row.innerHTML = `
+                        <div>
+                            <div style="font-weight: 600; color: var(--text-main);">${b.name || 'Bezirk'} <span class="mono" style="font-size: 0.78rem;">(ID: ${b.id})</span></div>
+                            <div style="font-size: 0.76rem; color: var(--text-muted);">Filialen: ${zugeordneteFilialen.length} | BL: ${blNutzer.length > 0 ? blNutzer.map(n => n.bezeichnung).join(', ') : 'Keine direkte Zuordnung'}</div>
                         </div>
-                        <div class="filiale-details" style="display: none; padding: 16px; border-top: 1px solid var(--border-color); background: rgba(0,0,0,0.2); flex-direction: column; gap: 14px;">
-                            
-                            <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px 14px;">
-                                <div style="font-size: 0.75rem; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-bottom: 4px;">👑 Verantwortliche Teamleitung</div>
-                                ${teamleiterKey ? `
-                                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem;">
-                                        <div><strong>${teamleiterKey.bezeichnung}</strong> (Pers-Nr: <span class="mono">${teamleiterKey.personalnummer || '---'}</span> | PIN: <span class="mono">${teamleiterKey.pin || '---'}</span>)</div>
-                                        <div style="font-size: 0.78rem; color: var(--text-muted);">Account-Key: <span class="mono">${teamleiterKey.schluessel_code}</span></div>
-                                    </div>
-                                ` : `<div style="font-size: 0.85rem; color: var(--text-muted);">Keine Teamleitung zugewiesen.</div>`}
-                            </div>
-
-                            <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px 14px;">
-                                <div style="font-size: 0.75rem; font-weight: 700; color: var(--warning); text-transform: uppercase; margin-bottom: 4px;">📄 Aktiver Mitarbeiter-Aushang-Key (Multikey)</div>
-                                ${mitarbeiterAushangKey ? `
-                                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem;">
-                                        <div>Code: <strong class="mono" style="color: var(--success); font-size: 0.95rem;">${mitarbeiterAushangKey.schluessel_code}</strong></div>
-                                        <div style="font-size: 0.78rem; color: var(--text-muted);">Bezeichnung: ${mitarbeiterAushangKey.bezeichnung || '---'}</div>
-                                    </div>
-                                ` : `<div style="font-size: 0.85rem; color: var(--text-muted);">Kein offener Aushang-Key für Mitarbeiter hinterlegt.</div>`}
-                            </div>
-
-                            <div>
-                                <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px;">👥 Registrierte Mitarbeiter in dieser Filiale (${registrierteMitarbeiter.length}):</div>
-                                <div class="personal-inhalt">Lade Personal...</div>
-                            </div>
-
-                        </div>
+                        <button class="btn btn-danger btn-loeschen" data-table="bezirke" data-id="${b.id}" style="padding: 5px 10px; font-size: 0.78rem;">🗑️ Löschen</button>
                     `;
-
-                    behaelter.appendChild(card);
-
-                    const kopf = card.querySelector('.filiale-kopf');
-                    const details = card.querySelector('.filiale-details');
-                    const pfeil = card.querySelector('.pfeil');
-                    const personalInhalt = card.querySelector('.personal-inhalt');
-
-                    kopf.addEventListener('click', () => {
-                        const istOffen = details.style.display === 'flex';
-                        if (!istOffen) {
-                            details.style.display = 'flex';
-                            pfeil.style.transform = 'rotate(90deg)';
-
-                            if (registrierteMitarbeiter.length === 0) {
-                                personalInhalt.innerHTML = `<span style="color: var(--text-muted); font-size: 0.85rem;">Bisher hat sich noch kein Mitarbeiter über den Aushang registriert.</span>`;
-                            } else {
-                                personalInhalt.innerHTML = '';
-                                const ul = document.createElement('div');
-                                ul.style.cssText = 'display: flex; flex-direction: column; gap: 6px;';
-                                
-                                registrierteMitarbeiter.forEach(p => {
-                                    const row = document.createElement('div');
-                                    row.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: rgba(255,255,255,0.01); border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.85rem;';
-                                    row.innerHTML = `
-                                        <div>
-                                            <strong>${p.bezeichnung}</strong> <span style="font-size: 0.75rem; color: var(--text-muted);">(Mitarbeiter)</span>
-                                        </div>
-                                        <div style="display: flex; gap: 16px;">
-                                            <span>Pers-Nr: <strong class="mono">${p.personalnummer || '---'}</strong></span>
-                                            <span>PIN: <strong class="mono">${p.pin || '---'}</strong></span>
-                                        </div>
-                                    `;
-                                    ul.appendChild(row);
-                                });
-                                personalInhalt.appendChild(ul);
-                            }
-                        } else {
-                            details.style.display = 'none';
-                            pfeil.style.transform = 'rotate(0deg)';
-                        }
-                    });
+                    behaelter.appendChild(row);
                 });
             }
+
+            function filialenAnsichtRendern(filialen, schluessel) {
+    const behaelter = document.getElementById('filialen-liste-behaelter');
+    if (filialen.length === 0) {
+        behaelter.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 20px;">Keine Filialen registriert.</div>`;
+        return;
+    }
+
+    behaelter.innerHTML = '';
+    filialen.forEach(f => {
+        const fCode = f.filial_code ? f.filial_code.toString().trim() : '';
+        const saubereFilialCode = fCode.toLowerCase();
+        const bezirkName = ermittleBezirksName(f.bezirk_id);
+        const bezirkObj = alleBezirkeCache.find(b => String(b.id) === String(f.bezirk_id));
+
+        const bezirksleitungKey = schluessel.find(k => {
+            if (!k.rolle || k.rolle.toLowerCase() !== 'bezirksleitung') return false;
+            if (bezirkObj && k.bezirk_id !== undefined && k.bezirk_id !== null && String(k.bezirk_id) === String(bezirkObj.id)) {
+                return true;
+            }
+            if (bezirkObj && bezirkObj.name && k.bezeichnung && k.bezeichnung.toLowerCase().includes(bezirkObj.name.toLowerCase())) {
+                return true;
+            }
+            return false;
+        });
+
+        const teamleiterKey = schluessel.find(k => k.filiale_id && k.filiale_id.toString().trim().toLowerCase() === saubereFilialCode && k.rolle.toLowerCase() === 'teamleitung');
+        const mitarbeiterAushangKey = schluessel.find(k => k.filiale_id && k.filiale_id.toString().trim().toLowerCase() === saubereFilialCode && k.rolle.toLowerCase() === 'mitarbeiter' && !k.ist_einmalig);
+
+        const registrierteMitarbeiter = schluessel.filter(k => {
+            const kFiliale = k.filiale_id ? k.filiale_id.toString().trim().toLowerCase() : '';
+            return kFiliale === saubereFilialCode && k.rolle.toLowerCase() === 'mitarbeiter' && k.ist_einmalig === true && (k.benutzt || k.personalnummer);
+        });
+
+        const card = document.createElement('div');
+        card.style.cssText = 'background: #0F172A; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden;';
+
+        card.innerHTML = `
+            <div class="filiale-kopf" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; cursor: pointer;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span class="pfeil" style="color: var(--text-muted); font-size: 0.8rem;">▶</span>
+                    <div>
+                        <div style="font-weight: 600; color: var(--text-main);">${f.name} <span class="mono" style="font-size: 0.8rem;">(${fCode})</span> <span style="margin-left: 8px; background: rgba(13, 148, 136, 0.16); color: #2DD4BF; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem;">Bezirk: ${bezirkName}</span></div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Teamleitung: ${teamleiterKey ? teamleiterKey.bezeichnung : 'Nicht zugeordnet'} | Reg. Mitarbeiter: ${registrierteMitarbeiter.length}</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 6px;" onclick="event.stopPropagation()">
+                    <button class="btn btn-secondary btn-filiale-bearbeiten" data-id="${f.id}" data-name="${f.name || ''}" data-code="${fCode}" data-bezirk="${f.bezirk_id ?? ''}" style="padding: 4px 8px; font-size: 0.78rem;">✏️ Bearbeiten / Bezirk</button>
+                    <button class="btn btn-danger btn-loeschen" data-table="filialen" data-id="${f.id}" style="padding: 4px 8px; font-size: 0.78rem;">🗑️ Löschen</button>
+                </div>
+            </div>
+            <div class="filiale-details" style="display: none; padding: 16px; border-top: 1px solid var(--border-color); background: rgba(0,0,0,0.2); flex-direction: column; gap: 14px;">
+
+                <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px 14px;">
+                    <div style="font-size: 0.75rem; font-weight: 700; color: #2DD4BF; text-transform: uppercase; margin-bottom: 4px;">🗺️ Zugewiesener Bezirk</div>
+                    <div style="font-size: 0.88rem;">
+                        <strong>${bezirkName}</strong>
+                        ${bezirksleitungKey
+                            ? ` – <strong style="color: var(--text-main);">${bezirksleitungKey.bezeichnung}</strong> (Pers-Nr: <span class="mono">${bezirksleitungKey.personalnummer || '---'}</span>)`
+                            : ` <span style="color: var(--text-muted);">(Keine Bezirksleitung zugewiesen)</span>`
+                        }
+                    </div>
+                </div>
+
+                <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px 14px;">
+                    <div style="font-size: 0.75rem; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-bottom: 4px;">👑 Verantwortliche Teamleitung</div>
+                    ${teamleiterKey ? `
+                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem;">
+                            <div><strong>${teamleiterKey.bezeichnung}</strong> (Pers-Nr: <span class="mono">${teamleiterKey.personalnummer || '---'}</span>)</div>
+                            <div style="font-size: 0.78rem; color: var(--text-muted);">Account-Key: <span class="mono">${teamleiterKey.schluessel_code}</span></div>
+                        </div>
+                    ` : `<div style="font-size: 0.85rem; color: var(--text-muted);">Keine Teamleitung zugewiesen.</div>`}
+                </div>
+
+                <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px 14px;">
+                    <div style="font-size: 0.75rem; font-weight: 700; color: var(--warning); text-transform: uppercase; margin-bottom: 4px;">📄 Aktiver Mitarbeiter-Aushang-Key (Multikey)</div>
+                    ${mitarbeiterAushangKey ? `
+                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem;">
+                            <div>Code: <strong class="mono" style="color: var(--success); font-size: 0.95rem;">${mitarbeiterAushangKey.schluessel_code}</strong></div>
+                            <div style="font-size: 0.78rem; color: var(--text-muted);">Bezeichnung: ${mitarbeiterAushangKey.bezeichnung || '---'}</div>
+                        </div>
+                    ` : `<div style="font-size: 0.85rem; color: var(--text-muted);">Kein offener Aushang-Key für Mitarbeiter hinterlegt.</div>`}
+                </div>
+
+                <div>
+                    <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px;">👥 Registrierte Mitarbeiter in dieser Filiale (${registrierteMitarbeiter.length}):</div>
+                    <div class="personal-inhalt">Lade Personal...</div>
+                </div>
+
+            </div>
+        `;
+
+        behaelter.appendChild(card);
+
+        const kopf = card.querySelector('.filiale-kopf');
+        const details = card.querySelector('.filiale-details');
+        const pfeil = card.querySelector('.pfeil');
+        const personalInhalt = card.querySelector('.personal-inhalt');
+
+        kopf.addEventListener('click', () => {
+            const istOffen = details.style.display === 'flex';
+            if (!istOffen) {
+                details.style.display = 'flex';
+                pfeil.style.transform = 'rotate(90deg)';
+
+                if (registrierteMitarbeiter.length === 0) {
+                    personalInhalt.innerHTML = `<span style="color: var(--text-muted); font-size: 0.85rem;">Bisher hat sich noch kein Mitarbeiter über den Aushang registriert.</span>`;
+                } else {
+                    personalInhalt.innerHTML = '';
+                    const ul = document.createElement('div');
+                    ul.style.cssText = 'display: flex; flex-direction: column; gap: 6px;';
+
+                    registrierteMitarbeiter.forEach(p => {
+                        const row = document.createElement('div');
+                        row.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: rgba(255,255,255,0.01); border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.85rem;';
+                        row.innerHTML = `
+                            <div>
+                                <strong>${p.bezeichnung}</strong> <span style="font-size: 0.75rem; color: var(--text-muted);">(Mitarbeiter)</span>
+                            </div>
+                            <div>
+                                <span>Pers-Nr: <strong class="mono">${p.personalnummer || '---'}</strong></span>
+                            </div>
+                        `;
+                        ul.appendChild(row);
+                    });
+                    personalInhalt.appendChild(ul);
+                }
+            } else {
+                details.style.display = 'none';
+                pfeil.style.transform = 'rotate(0deg)';
+            }
+        });
+    });
+}
 
             function artikelAnsichtRendern() {
                 const behaelter = document.getElementById('artikel-liste-behaelter');
@@ -1039,7 +1184,7 @@
 
                     const card = document.createElement('div');
                     card.style.cssText = 'background: #0F172A; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden;';
-                    
+
                     card.innerHTML = `
                         <div class="artikel-kopf" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; cursor: pointer;">
                             <div style="display: flex; align-items: center; gap: 10px; flex: 1; padding-right: 12px;">
@@ -1141,11 +1286,14 @@
             const editPin = document.getElementById('edit-pin');
             const editFiliale = document.getElementById('edit-filiale');
             const editFilialeGruppe = document.getElementById('edit-filiale-gruppe');
+            const editBezirkGruppe = document.getElementById('edit-bezirk-gruppe');
+            const editBezirk = document.getElementById('edit-bezirk');
 
             const filialeModalOverlay = document.getElementById('filiale-modal-overlay');
             const editFilialeId = document.getElementById('edit-filiale-id');
             const editFilialeName = document.getElementById('edit-filiale-name');
             const editFilialeCode = document.getElementById('edit-filiale-code');
+            const editFilialeBezirk = document.getElementById('edit-filiale-bezirk');
 
             function bindeAktionen() {
                 document.querySelectorAll('.btn-loeschen').forEach(btn => {
@@ -1154,7 +1302,11 @@
                         const tabelle = btn.getAttribute('data-table');
                         const id = btn.getAttribute('data-id');
                         if (confirm('Eintrag wirklich unwiderruflich löschen?')) {
-                            await supabaseClient.from(tabelle).delete().eq('id', id);
+                            const { error } = await supabaseClient.from(tabelle).delete().eq('id', id);
+                            if (error) {
+                                alert('Fehler beim Löschen: ' + error.message);
+                                return;
+                            }
                             datenLaden();
                         }
                     };
@@ -1177,12 +1329,17 @@
                         editPersNr.value = btn.getAttribute('data-persnr');
                         editPin.value = btn.getAttribute('data-pin');
                         const rolle = btn.getAttribute('data-rolle');
-                        
+
                         if (rolle.toLowerCase() === 'bezirksleitung') {
                             editFilialeGruppe.style.display = 'none';
+                            if (editBezirkGruppe) {
+                                editBezirkGruppe.style.display = 'flex';
+                                bezirkDropdownsBefuellen(btn.getAttribute('data-bezirk') || '');
+                            }
                         } else {
                             editFilialeGruppe.style.display = 'flex';
                             editFiliale.value = btn.getAttribute('data-filiale');
+                            if (editBezirkGruppe) editBezirkGruppe.style.display = 'none';
                         }
 
                         modalOverlay.style.display = 'flex';
@@ -1195,6 +1352,7 @@
                         editFilialeId.value = btn.getAttribute('data-id');
                         editFilialeName.value = btn.getAttribute('data-name');
                         editFilialeCode.value = btn.getAttribute('data-code');
+                        bezirkDropdownsBefuellen(btn.getAttribute('data-bezirk') || '');
 
                         filialeModalOverlay.style.display = 'flex';
                     };
@@ -1217,6 +1375,13 @@
                 try {
                     const updateDaten = { bezeichnung: neuerName, personalnummer: neuePersNr, pin: neuePin, benutzt: true };
                     if (editFilialeGruppe.style.display !== 'none') { updateDaten.filiale_id = neueFiliale; }
+                    if (editBezirkGruppe && editBezirkGruppe.style.display !== 'none' && editBezirk) {
+                        const gewaehlterBezirkId = editBezirk.value ? Number(editBezirk.value) : null;
+                        const hatBezirkSpalte = alleKeysCache.some(k => Object.prototype.hasOwnProperty.call(k, 'bezirk_id'));
+                        if (hatBezirkSpalte) {
+                            updateDaten.bezirk_id = gewaehlterBezirkId;
+                        }
+                    }
 
                     const { error } = await supabaseClient.from('lizenz_schluessel').update(updateDaten).eq('id', id);
                     if (error) throw error;
@@ -1237,18 +1402,20 @@
                 const id = editFilialeId.value;
                 const neuerName = editFilialeName.value.trim();
                 const neuerCode = editFilialeCode.value.trim();
+                const gewaehlterBezirk = editFilialeBezirk.value ? Number(editFilialeBezirk.value) : null;
 
                 if (!neuerName || !neuerCode) { alert('Bitte Name und Code eingeben.'); return; }
 
                 try {
-                    const { error } = await supabaseClient.from('filialen').update({ 
-                        name: neuerName, 
-                        filial_code: neuerCode 
+                    const { error } = await supabaseClient.from('filialen').update({
+                        name: neuerName,
+                        filial_code: neuerCode,
+                        bezirk_id: gewaehlterBezirk
                     }).eq('id', id);
 
                     if (error) throw error;
 
-                    alert('Filiale erfolgreich aktualisiert!');
+                    alert('Filiale & Bezirkszuweisung erfolgreich gespeichert!');
                     filialeModalOverlay.style.display = 'none';
                     datenLaden();
                 } catch (err) {
@@ -1281,19 +1448,61 @@
                 datenLaden();
             });
 
+            const bezirkErstellenBtn = document.getElementById('cmd-bezirk-erstellen');
+            if (bezirkErstellenBtn) {
+                bezirkErstellenBtn.addEventListener('click', async () => {
+                    const nameInput = document.getElementById('cmd-bezirk-name');
+                    const bezirkName = nameInput ? nameInput.value.trim() : '';
+                    if (!bezirkName) {
+                        alert('Bitte einen Bezirksnamen eingeben.');
+                        return;
+                    }
+
+                    try {
+                        const maxId = alleBezirkeCache.reduce((max, b) => Math.max(max, Number(b.id) || 0), 0);
+                        const payload = maxId > 0 ? { id: maxId + 1, name: bezirkName } : { id: 1, name: bezirkName };
+
+                        let { error } = await supabaseClient.from('bezirke').insert([payload]);
+                        if (error && error.message && error.message.toLowerCase().includes('identity')) {
+                            const retry = await supabaseClient.from('bezirke').insert([{ name: bezirkName }]);
+                            error = retry.error;
+                        }
+                        if (error) throw error;
+
+                        alert(`Bezirk "${bezirkName}" wurde angelegt!`);
+                        if (nameInput) nameInput.value = '';
+                        datenLaden();
+                    } catch (err) {
+                        alert('Fehler beim Anlegen des Bezirks: ' + err.message);
+                    }
+                });
+            }
+
             document.getElementById('cmd-filiale-erstellen').addEventListener('click', async () => {
                 const name = document.getElementById('cmd-filiale-name').value.trim();
                 const code = document.getElementById('cmd-filiale-code').value.trim();
+                const bezirkWert = document.getElementById('cmd-filiale-bezirk').value;
+                const bezirkId = bezirkWert ? Number(bezirkWert) : null;
+
                 if (!name || code === '') { alert('Bitte Name und Code eingeben.'); return; }
 
-                await supabaseClient.from('filialen').insert([{ 
-                    name: name, 
-                    filial_code: code 
-                }]);
-                alert('Filiale angelegt!');
-                document.getElementById('cmd-filiale-name').value = '';
-                document.getElementById('cmd-filiale-code').value = '';
-                datenLaden();
+                try {
+                    const { error } = await supabaseClient.from('filialen').insert([{
+                        name: name,
+                        filial_code: code,
+                        bezirk_id: bezirkId
+                    }]);
+
+                    if (error) throw error;
+
+                    alert('Filiale angelegt und Bezirk zugewiesen!');
+                    document.getElementById('cmd-filiale-name').value = '';
+                    document.getElementById('cmd-filiale-code').value = '';
+                    document.getElementById('cmd-filiale-bezirk').value = '';
+                    datenLaden();
+                } catch (err) {
+                    alert('Fehler beim Anlegen: ' + err.message);
+                }
             });
         });
     </script>
